@@ -1,4 +1,4 @@
-// LanternLine Live Cryptographic Pipeline — Monochrome Architectural Schematic SVG
+// LanternLine Live Cryptographic Pipeline — Smooth Rounded Glass Schematic SVG
 
 export function renderCryptoInfographic(container, state) {
   if (!container) return;
@@ -8,28 +8,36 @@ export function renderCryptoInfographic(container, state) {
 
   const box = (x, title, sub1, sub2, active) => `
     <g>
-      <rect x="${x}" y="44" width="196" height="148"
-        fill="${active ? "currentColor" : "none"}"
-        fill-opacity="${active ? "0.09" : "0"}"
-        stroke="currentColor"
-        stroke-width="${active ? "1.8" : "0.9"}"
-        stroke-opacity="${active ? "0.95" : "0.35"}" />
-      <text x="${x + 14}" y="72" class="cf-tag">[ ${title} ]</text>
-      <text x="${x + 14}" y="112" class="cf-main">${sub1}</text>
-      <text x="${x + 14}" y="138" class="cf-sub">${sub2}</text>
-      <text x="${x + 14}" y="172" class="cf-status">${active ? "■ VERIFIED" : "□ STANDBY"}</text>
+      <rect x="${x}" y="30" width="200" height="162" rx="20"
+        fill="${active ? "url(#active-card-grad)" : "rgba(255,255,255,0.03)"}"
+        stroke="${active ? "#e9b8ff" : "rgba(255,255,255,0.12)"}"
+        stroke-width="${active ? "1.6" : "1"}" />
+      <text x="${x + 18}" y="62" class="cf-tag">${title}</text>
+      <text x="${x + 18}" y="106" class="cf-main">${sub1}</text>
+      <text x="${x + 18}" y="132" class="cf-sub">${sub2}</text>
+      <rect x="${x + 18}" y="152" width="104" height="24" rx="12"
+        fill="${active ? "#e9b8ff" : "rgba(255,255,255,0.07)"}" />
+      <text x="${x + 70}" y="168" text-anchor="middle"
+        fill="${active ? "#090612" : "currentColor"}"
+        class="cf-pill-txt">${active ? "VERIFIED" : "STANDBY"}</text>
     </g>
   `;
 
   container.innerHTML = `
-    <svg viewBox="0 0 920 236" class="crypto-svg" role="img" aria-label="Cryptographic verification pipeline">
-      ${box(16, "00 · BROWSER SLY_DATA", "0 BYTES PII", "Name · Mark · Phone · Key", true)}
-      <line x1="212" y1="118" x2="246" y2="118" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3"/>
-      ${box(246, "01 · STAGE-1 FILTER", "0 BITS LEAKED", "4 Decoy/Real Nonces", hasStage1)}
-      <line x1="442" y1="118" x2="476" y2="118" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3"/>
-      ${box(476, "02 · EDGE PBKDF2", "210,000× KDF", "Phonetic Typo-Tolerant", hasStage2)}
-      <line x1="672" y1="118" x2="706" y2="118" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3"/>
-      ${box(706, "03 · SHELTER JWKS", "ES256 P-256", "Physical ID at Desk", hasStage3)}
+    <svg viewBox="0 0 920 222" class="crypto-svg" role="img" aria-label="Cryptographic verification pipeline">
+      <defs>
+        <linearGradient id="active-card-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#e9b8ff" stop-opacity="0.16"/>
+          <stop offset="100%" stop-color="#6366f1" stop-opacity="0.06"/>
+        </linearGradient>
+      </defs>
+      ${box(14, "00 · BROWSER SLY_DATA", "0 BYTES PII", "Name · Mark · Phone · Key", true)}
+      <line x1="216" y1="111" x2="244" y2="111" stroke="#e9b8ff" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="4 4"/>
+      ${box(246, "01 · STAGE-1 FILTER", "0 BITS LEAKED", "4 Identical Nonces", hasStage1)}
+      <line x1="448" y1="111" x2="476" y2="111" stroke="#e9b8ff" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="4 4"/>
+      ${box(478, "02 · EDGE PBKDF2", "210,000× KDF", "Typo-Tolerant Proof", hasStage2)}
+      <line x1="680" y1="111" x2="708" y2="111" stroke="#e9b8ff" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="4 4"/>
+      ${box(710, "03 · SHELTER JWKS", "ES256 P-256", "Physical ID at Desk", hasStage3)}
     </svg>
   `;
 }

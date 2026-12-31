@@ -1,38 +1,83 @@
-/* Assistant layout — Dark Obsidian Monochrome theme matching LanternLine Hub & Shelters. */
+/* Assistant layout — Soft Rounded Dark Glass theme matching LanternLine Hub & Shelters.
+   Fixes white-on-white agent card contrast cleanly. */
 .assistant { margin-top: 24px; }
 
 #agent-app {
   --ns-font: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
-  --ns-bg: #080808;
-  --ns-fg: #f4f4f0;
-  --ns-primary: #262626;
-  --ns-accent: #3f3f46;
-  --ns-border: rgba(244, 244, 240, 0.2);
-  --ns-panelbg: #0a0a0a;
-  --ns-msgbg: #141414;
-  --ns-muted: rgba(244, 244, 240, 0.62);
+  --ns-bg: #0c0a14;
+  --ns-fg: #f4f4f8;
+  --ns-primary: #2d2542;
+  --ns-accent: #5b21b6;
+  --ns-border: rgba(255, 255, 255, 0.09);
+  --ns-panelbg: #100d1a;
+  --ns-msgbg: #181426;
+  --ns-muted: rgba(244, 244, 248, 0.65);
 }
 
 html[data-theme="light"] #agent-app {
-  --ns-bg: #f4f4f0;
-  --ns-fg: #070707;
-  --ns-primary: #18181b;
-  --ns-accent: #27272a;
-  --ns-border: rgba(7, 7, 7, 0.2);
-  --ns-panelbg: #eeeee8;
-  --ns-msgbg: #e4e4dd;
-  --ns-muted: rgba(7, 7, 7, 0.62);
+  --ns-bg: #f6f5f9;
+  --ns-fg: #0f0d18;
+  --ns-primary: #1e1b2e;
+  --ns-accent: #6d28d9;
+  --ns-border: rgba(15, 13, 24, 0.12);
+  --ns-panelbg: #ffffff;
+  --ns-msgbg: #eceaf4;
+  --ns-muted: rgba(15, 13, 24, 0.64);
 }
 
 .assistant-panels {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
-  gap: 16px;
-  margin-top: 16px;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 18px;
+  margin-top: 18px;
 }
 
-#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 640px; }
-#agent-app .ns-chat { background: var(--ns-bg); border: 1px solid var(--ns-border); }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 620px; }
+#agent-app .ns-chat {
+  background: var(--ns-bg);
+  border: 1px solid var(--ns-border);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* Explicit dark-glass override for partner agent cards so text is NEVER white-on-white */
+#agent-app [data-ns-slot="agents"],
+#agent-app [data-ns-slot="agents"] > div {
+  border-radius: 20px !important;
+  border-color: var(--ns-border) !important;
+  background: var(--ns-panelbg) !important;
+}
+#agent-app [data-ns-slot="agents"] li,
+#agent-app [data-ns-slot="agents"] button,
+#agent-app [data-ns-slot="agents"] [class*="card"],
+#agent-app [data-ns-slot="agents"] [class*="agent"],
+#agent-app [data-ns-slot="agents"] [class*="item"] {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: var(--ns-fg) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 14px !important;
+}
+html[data-theme="light"] #agent-app [data-ns-slot="agents"] li,
+html[data-theme="light"] #agent-app [data-ns-slot="agents"] [class*="card"],
+html[data-theme="light"] #agent-app [data-ns-slot="agents"] [class*="agent"] {
+  background: #f4f2fa !important;
+  color: #0f0d18 !important;
+}
+#agent-app [data-ns-slot="agents"] small,
+#agent-app [data-ns-slot="agents"] p,
+#agent-app [data-ns-slot="agents"] span {
+  color: inherit !important;
+}
+
+#agent-app input[type="text"],
+#agent-app input[type="password"],
+#agent-app textarea,
+#agent-app select {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: var(--ns-fg) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 12px !important;
+}
 #agent-app input[type="checkbox"],
 #agent-app input[type="radio"] { width: auto; }
 #agent-app .ns-header { flex-wrap: wrap; }
@@ -43,12 +88,12 @@ html[data-theme="light"] #agent-app {
 #agent-app .ns-w-multi label,
 #agent-app .ns-w-toggle { font-weight: 400; }
 #agent-app .ns-w-toggle { font-size: 13px; }
-#agent-app button { margin: 0; }
+#agent-app button { margin: 0; border-radius: 999px; }
 #agent-app .ns-w-choice { color: var(--ns-fg); }
 #agent-app .ns-devtoggle:not(.on):hover,
 #agent-app .ns-modal-close:hover { background: transparent; }
-#agent-app .ns-w-choice:disabled:hover { background: #1a1a1a; }
-#agent-app .ns-consent { background: #18181b; color: #f4f4f0; border: 1px solid rgba(244, 244, 240, 0.35); }
+#agent-app .ns-w-choice:disabled:hover { background: #1c182a; }
+#agent-app .ns-consent { background: #1c172b; color: #f4f4f8; border: 1px solid rgba(233, 184, 255, 0.35); border-radius: 14px; }
 #agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
 #agent-app .ns-msg { overflow-wrap: break-word; }
 #agent-app .ns-consent-actions { flex-wrap: wrap; }
@@ -56,13 +101,13 @@ html[data-theme="light"] #agent-app {
 
 body > dialog h2 { margin: 0 0 12px; font: 700 1.25em "Space Grotesk", system-ui, sans-serif; }
 body > dialog button { margin-right: 8px; }
-.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid rgba(244, 244, 240, 0.4); background: #080808; color: #f4f4f0; padding: 24px; font: 15px "Space Grotesk", system-ui, sans-serif; }
+.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid rgba(233, 184, 255, 0.3); border-radius: 20px; background: #100d1a; color: #f4f4f8; padding: 24px; font: 15px "Space Grotesk", system-ui, sans-serif; }
 .assistant-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 16px; margin: 12px 0; }
 .assistant-review dt { font-weight: 600; }
 .assistant-review dd { margin: 0; overflow-wrap: anywhere; }
 .assistant-review details { margin: 12px 0; }
 .assistant-review pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-.assistant-review .assistant-decline { background: transparent; color: inherit; border: 1px solid currentColor; }
+.assistant-review .assistant-decline { background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 999px; }
 
 @media (max-width: 760px) {
   .assistant-panels { grid-template-columns: 1fr; }
