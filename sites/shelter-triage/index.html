@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,145 +12,149 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand-group">
-        <div class="node-orb" aria-hidden="true"></div>
-        <div>
-          <span class="pill">Sovereign Shelter Node · Zero-Roster-Leakage</span>
-          <h1>Mercy Regional Pediatric Triage</h1>
-          <p class="subtitle">Zone 3 — Hospital Corridor · 24/7 Pediatric Triage & First Aid · Pediatric Intake Window 2</p>
-        </div>
+    <div class="topbar-grid">
+      <div class="brand-cell">
+        <span class="monogram">LL</span>
+        <span>NODE 02 · Mercy Regional Pediatric Triage</span>
       </div>
-      <div class="header-badges">
-        <span id="edge-jwks-status" class="jwks-pill">Checking Edge JWKS…</span>
-        <span class="drill-tag">Coastal Typhoon Meridian · Synthetic Drill</span>
-        <a class="hub-back-link" href="https://lanternline-hub.pages.dev">← LanternLine 3D Hub</a>
-      </div>
+      <div id="edge-jwks-status" class="jwks-strip">CHECKING EDGE JWKS…</div>
+      <a class="hub-back-link" href="https://lanternline-hub.pages.dev">← LANTERNLINE HUB</a>
     </div>
   </header>
 
-  <section class="container">
-    <div class="vault-hero">
+  <div class="frame">
+    <section class="vault-hero">
       <div class="vault-copy">
-        <span class="pill">Pediatric Triage Beacon · Sovereign Edge Origin</span>
-        <h2>Private intake roster sealed inside this origin. Zero rows leave this shelter.</h2>
-        <p>Open — 12 pediatric intake cases (synthetic drill data). Every incoming query is filtered by constant-shape anti-enumeration rules and verified via live Cloudflare Pages Edge Functions (<code>/api/challenge</code>, <code>/api/verify</code>, <code>/api/hold</code>, <code>/.well-known/jwks.json</code>).</p>
+        <span class="bracket-tag">[ SOVEREIGN SHELTER ORIGIN · Zone 3 — Hospital Corridor · Pediatric Intake Window 2 ]</span>
+        <h1>Mercy Regional Pediatric Triage</h1>
+        <p>Open — 12 pediatric intake cases (synthetic drill data). Private intake records stay sealed inside this origin — zero rows leave this shelter. Verified server-side via Cloudflare Pages Edge Functions (<code>/.well-known/jwks.json</code>, <code>/api/challenge</code>, <code>/api/verify</code>, <code>/api/hold</code>).</p>
         <div class="vault-meta-grid">
-          <div class="vault-meta-chip"><strong>0 Rows</strong><span>Roster Exported</span></div>
+          <div class="vault-meta-chip"><strong>0 ROWS</strong><span>Roster Exported</span></div>
           <div class="vault-meta-chip"><strong>210,000×</strong><span>PBKDF2-SHA256</span></div>
-          <div class="vault-meta-chip"><strong>ES256 JWKS</strong><span>Server-Signed Pass</span></div>
+          <div class="vault-meta-chip"><strong>ES256</strong><span>Edge JWKS Pass</span></div>
         </div>
       </div>
       <div class="radar-wrap">
-        <canvas id="vault-radar-canvas" data-accent="#34d399" data-accent-rgb="52, 211, 153" data-roster-count="12" aria-label="Live cryptographic vault perimeter radar"></canvas>
+        <canvas id="vault-radar-canvas" data-roster-count="12" aria-label="Monochrome sovereign vault perimeter radar"></canvas>
         <div class="radar-caption">
           <span>PERIMETER GUARD: ACTIVE</span>
           <span>6 REQ/MIN IP LIMIT</span>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <main class="container grid">
-    <section class="card">
-      <h2>Zero-Key Blind Match Console</h2>
-      <p class="muted">Enter at least <strong>two coarse descriptors</strong>. Private child records stay sealed inside this sovereign node — only a signed 0–3 confidence tier or constant-shape challenge is ever returned.</p>
-      <form id="blind-match-form" class="form-grid">
-        <label>
-          Age Band
-          <select name="ageBand">
-            <option value="">(select)</option>
-            <option value="0-3">0–3 yrs</option>
-            <option value="4-6">4–6 yrs</option>
-            <option value="7-9" selected>7–9 yrs</option>
-            <option value="10-12">10–12 yrs</option>
-            <option value="13-17">13–17 yrs</option>
-          </select>
-        </label>
-        <label>
-          Clothing Color
-          <select name="clothingColor">
-            <option value="">(select)</option>
-            <option value="red" selected>Red</option>
-            <option value="blue">Blue</option>
-            <option value="yellow">Yellow</option>
-            <option value="green">Green</option>
-            <option value="white">White</option>
-            <option value="black">Black</option>
-            <option value="grey">Grey</option>
-            <option value="orange">Orange</option>
-            <option value="pink">Pink</option>
-          </select>
-        </label>
-        <label>
-          Primary Language
-          <select name="language">
-            <option value="">(select)</option>
-            <option value="english" selected>English</option>
-            <option value="spanish">Spanish</option>
-            <option value="french">French</option>
-            <option value="arabic">Arabic</option>
-            <option value="mandarin">Mandarin</option>
-            <option value="hindi">Hindi</option>
-            <option value="kannada">Kannada</option>
-            <option value="tamil">Tamil</option>
-            <option value="telugu">Telugu</option>
-            <option value="malayalam">Malayalam</option>
-            <option value="urdu">Urdu</option>
-            <option value="marathi">Marathi</option>
-          </select>
-        </label>
-        <label>
-          Last Seen Zone
-          <select name="lastSeenZone">
-            <option value="">(select)</option>
-            <option value="sector-1">Zone 1 — West Marina</option>
-            <option value="sector-2">Zone 2 — Civic Plaza</option>
-            <option value="sector-3">Zone 3 — Hospital Corridor</option>
-            <option value="sector-4" selected>Zone 4 — North Harbor</option>
-            <option value="sector-5">Zone 5 — South Ward</option>
-            <option value="railway-station">Central Rail Concourse</option>
-            <option value="bus-depot">Regional Bus Terminal</option>
-          </select>
-        </label>
-        <label>
-          First Initial (Optional)
-          <input type="text" name="firstInitial" maxlength="1" value="L" placeholder="e.g. L">
-        </label>
-        <div class="form-actions">
-          <button type="submit" class="btn-primary">Run Blind Match</button>
-          <button type="button" id="simulate-attack-btn" class="btn-danger">Simulate Scraper Attack</button>
+    <main class="grid">
+      <section class="card">
+        <span class="bracket-tag">[ STAGE-1 BLIND FILTER CONSOLE ]</span>
+        <h2>Zero-Key Blind Match</h2>
+        <p class="muted">Enter at least <strong>two coarse descriptors</strong>. Private child records stay sealed inside this sovereign node — only a signed 0–3 confidence tier or constant-shape challenge is ever returned.</p>
+        <form id="blind-match-form" class="form-grid">
+          <label>
+            Age Band
+            <select name="ageBand">
+              <option value="">(select)</option>
+              <option value="0-3">0–3 yrs</option>
+              <option value="4-6">4–6 yrs</option>
+              <option value="7-9" selected>7–9 yrs</option>
+              <option value="10-12">10–12 yrs</option>
+              <option value="13-17">13–17 yrs</option>
+            </select>
+          </label>
+          <label>
+            Clothing Color
+            <select name="clothingColor">
+              <option value="">(select)</option>
+              <option value="red" selected>Red</option>
+              <option value="blue">Blue</option>
+              <option value="yellow">Yellow</option>
+              <option value="green">Green</option>
+              <option value="white">White</option>
+              <option value="black">Black</option>
+              <option value="grey">Grey</option>
+              <option value="orange">Orange</option>
+              <option value="pink">Pink</option>
+            </select>
+          </label>
+          <label>
+            Primary Language
+            <select name="language">
+              <option value="">(select)</option>
+              <option value="english" selected>English</option>
+              <option value="spanish">Spanish</option>
+              <option value="french">French</option>
+              <option value="arabic">Arabic</option>
+              <option value="mandarin">Mandarin</option>
+              <option value="hindi">Hindi</option>
+              <option value="kannada">Kannada</option>
+              <option value="tamil">Tamil</option>
+              <option value="telugu">Telugu</option>
+              <option value="malayalam">Malayalam</option>
+              <option value="urdu">Urdu</option>
+              <option value="marathi">Marathi</option>
+            </select>
+          </label>
+          <label>
+            Last Seen Zone
+            <select name="lastSeenZone">
+              <option value="">(select)</option>
+              <option value="sector-1">Zone 1 — West Marina</option>
+              <option value="sector-2">Zone 2 — Civic Plaza</option>
+              <option value="sector-3">Zone 3 — Hospital Corridor</option>
+              <option value="sector-4" selected>Zone 4 — North Harbor</option>
+              <option value="sector-5">Zone 5 — South Ward</option>
+              <option value="railway-station">Central Rail Concourse</option>
+              <option value="bus-depot">Regional Bus Terminal</option>
+            </select>
+          </label>
+          <label>
+            First Initial (Optional)
+            <input type="text" name="firstInitial" maxlength="1" value="L" placeholder="e.g. L">
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">RUN BLIND MATCH</button>
+            <button type="button" id="simulate-attack-btn" class="btn-danger">SIMULATE SCRAPER ATTACK</button>
+          </div>
+        </form>
+        <p id="shelter-refusal" class="error-text" role="alert"></p>
+        <div id="match-result-box" class="result-box"></div>
+      </section>
+
+      <section class="card">
+        <span class="bracket-tag">[ ANTI-ENUMERATION TELEMETRY ]</span>
+        <h2>Guard &amp; Audit Log</h2>
+        <div class="stats-row">
+          <div class="stat"><span id="stat-allowed">0</span><small>Allowed</small></div>
+          <div class="stat"><span id="stat-blocked">0</span><small>Blocked</small></div>
+          <div class="stat"><span id="stat-holds">0</span><small>Intake Holds</small></div>
+          <div class="stat"><span id="stat-version">v1</span><small>State Ver</small></div>
         </div>
-      </form>
-      <p id="shelter-refusal" class="error-text" role="alert"></p>
-      <div id="match-result-box" class="result-box"></div>
-    </section>
+        <ul id="audit-log-list" class="audit-list"></ul>
+      </section>
+    </main>
 
-    <section class="card">
-      <h2>Anti-Enumeration Guard &amp; Audit Log</h2>
-      <div class="stats-row">
-        <div class="stat"><span id="stat-allowed">0</span><small>Allowed</small></div>
-        <div class="stat stat-warn"><span id="stat-blocked">0</span><small>Blocked Probes</small></div>
-        <div class="stat"><span id="stat-holds">0</span><small>Intake Holds</small></div>
-        <div class="stat"><span id="stat-version">v1</span><small>State Ver</small></div>
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <span class="bracket-tag">[ OPEN AGENTIC WEB · SOVEREIGN NODE ASSISTANT ]</span>
+      <h2 id="assistant-heading" style="font-family:var(--serif);font-size:32px;font-weight:400;margin:0 0 8px;">Ask Mercy Regional Pediatric Triage</h2>
+      <p class="muted">Run a scoped blind match, check shelter status and relief shuttle schedules, or place a confirmed 30-minute coordinator callback hold at Pediatric Intake Window 2.</p>
+      <p class="assistant-note">Your messages and this page's public data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the blind-match console above.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
       </div>
-      <ul id="audit-log-list" class="audit-list"></ul>
     </section>
-  </main>
+  </div>
 
-  <section id="assistant" class="container assistant card" aria-labelledby="assistant-heading">
-    <h2 id="assistant-heading">Ask Mercy Regional Pediatric Triage</h2>
-    <p>Run a scoped blind match, check shelter status and relief shuttle schedules, or place a confirmed 30-minute coordinator callback hold at Pediatric Intake Window 2.</p>
-    <p class="assistant-note">Your messages and this page's public data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
-    <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the blind-match console above.</p>
-    <div id="agent-app">
-      <div data-ns-slot="header"></div>
-      <div class="assistant-panels">
-        <div data-ns-slot="chat"></div>
-        <div data-ns-slot="agents"></div>
-      </div>
-      <div data-ns-slot="settings"></div>
+  <footer class="bottom-bar">
+    <span>■ NODE 02 · COASTAL TYPHOON MERIDIAN SYNTHETIC DRILL · 0 ROSTER EXPOSED</span>
+    <div>
+      <button type="button" id="invert-btn">INVERT</button>
+      <span id="utc-clock">00:00:00 UTC</span>
     </div>
-  </section>
+  </footer>
 </body>
 </html>
