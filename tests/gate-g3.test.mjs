@@ -30,27 +30,27 @@ const syntheticSingleRoster = [
     exactAge: 8,
     clothingColor: "red",
     clothingItem: "jacket",
-    languages: ["kannada"],
+    languages: ["english"],
     foundZone: "sector-4",
-    firstInitial: "a",
+    firstInitial: "l",
     status: "safe",
-    checkedInAt: "07:00 IST",
+    checkedInAt: "07:00 UTC",
   },
 ];
 
 const scoreCases = [
   { name: "0 pts (no match) -> bucket 0", q: { ageBand: "0-3", clothingColor: "blue" }, tier: 0, hasToken: false },
   { name: "15 pts (zone only + wrong color) -> bucket 0", q: { lastSeenZone: "sector-4", clothingColor: "blue" }, tier: 0, hasToken: false },
-  { name: "20 pts (lang only + wrong color) -> bucket 0", q: { language: "kannada", clothingColor: "blue" }, tier: 0, hasToken: false },
+  { name: "20 pts (lang only + wrong color) -> bucket 0", q: { language: "english", clothingColor: "blue" }, tier: 0, hasToken: false },
   { name: "30 pts (color only + wrong age) -> bucket 0", q: { clothingColor: "red", ageBand: "0-3" }, tier: 0, hasToken: false },
   { name: "35 pts (age only + wrong color) -> bucket 1", q: { ageBand: "7-9", clothingColor: "blue" }, tier: 1, hasToken: false },
-  { name: "50 pts (color+lang) -> bucket 1", q: { clothingColor: "red", language: "kannada" }, tier: 1, hasToken: false },
-  { name: "55 pts (age+lang) -> bucket 1", q: { ageBand: "7-9", language: "kannada" }, tier: 1, hasToken: false },
+  { name: "50 pts (color+lang) -> bucket 1", q: { clothingColor: "red", language: "english" }, tier: 1, hasToken: false },
+  { name: "55 pts (age+lang) -> bucket 1", q: { ageBand: "7-9", language: "english" }, tier: 1, hasToken: false },
   { name: "65 pts (age+color) -> bucket 2", q: { ageBand: "7-9", clothingColor: "red" }, tier: 2, hasToken: true },
   { name: "80 pts (age+color+zone) -> bucket 2", q: { ageBand: "7-9", clothingColor: "red", lastSeenZone: "sector-4" }, tier: 2, hasToken: true },
-  { name: "85 pts (age+color+lang) -> bucket 3", q: { ageBand: "7-9", clothingColor: "red", language: "kannada" }, tier: 3, hasToken: true },
-  { name: "100 pts (age+color+lang+zone) -> bucket 3", q: { ageBand: "7-9", clothingColor: "red", language: "kannada", lastSeenZone: "sector-4" }, tier: 3, hasToken: true },
-  { name: "110 pts (all 5 incl initial) -> bucket 3", q: { ageBand: "7-9", clothingColor: "red", language: "kannada", lastSeenZone: "sector-4", firstInitial: "a" }, tier: 3, hasToken: true },
+  { name: "85 pts (age+color+lang) -> bucket 3", q: { ageBand: "7-9", clothingColor: "red", language: "english" }, tier: 3, hasToken: true },
+  { name: "100 pts (age+color+lang+zone) -> bucket 3", q: { ageBand: "7-9", clothingColor: "red", language: "english", lastSeenZone: "sector-4" }, tier: 3, hasToken: true },
+  { name: "110 pts (all 5 incl initial) -> bucket 3", q: { ageBand: "7-9", clothingColor: "red", language: "english", lastSeenZone: "sector-4", firstInitial: "l" }, tier: 3, hasToken: true },
 ];
 
 for (const sc of scoreCases) {
@@ -96,18 +96,18 @@ test("Presence-oracle mitigation: ALL 4 shelters return identical CHALLENGE_REQU
 
 // 4. Phonetic Typo-Tolerant Normalization + PBKDF2-HMAC-SHA256 (210,000 iterations)
 test("Phonetic canonicalization: handles panicked parent typos/transliteration while keeping distinct names separate", () => {
-  assert.equal(phoneticCanonicalize("Chintu"), phoneticCanonicalize("Chintoo"));
-  assert.equal(phoneticCanonicalize("Chintu"), phoneticCanonicalize("  CHIN-TU! "));
-  assert.equal(phoneticCanonicalize("Chintu"), phoneticCanonicalize("chintuu"));
-  assert.notEqual(phoneticCanonicalize("Chintu"), phoneticCanonicalize("Bittu"));
-  assert.notEqual(phoneticCanonicalize("Chintu"), phoneticCanonicalize("Sonu"));
+  assert.equal(phoneticCanonicalize("Pippin"), phoneticCanonicalize("Pipin"));
+  assert.equal(phoneticCanonicalize("Pippin"), phoneticCanonicalize("  PIP-PIN! "));
+  assert.equal(phoneticCanonicalize("Pippin"), phoneticCanonicalize("pippinn"));
+  assert.notEqual(phoneticCanonicalize("Pippin"), phoneticCanonicalize("Bramble"));
+  assert.notEqual(phoneticCanonicalize("Pippin"), phoneticCanonicalize("Koda"));
 });
 
-test("PBKDF2-HMAC-SHA256 (210,000 iterations): typo variant 'Chintoo' passes Stage-2 challenge", async () => {
+test("PBKDF2-HMAC-SHA256 (210,000 iterations): typo variant 'Pipin' passes Stage-2 challenge", async () => {
   assert.equal(PBKDF2_ITERATIONS, 210_000);
   const hub = new HubCore({ useLiveEdge: false });
   await hub.runBlindShelterScan();
-  const res = await hub.verifyFamilyChallenge("st-jude-gym", "Chintoo");
+  const res = await hub.verifyFamilyChallenge("st-jude-gym", "Pipin");
   assert.equal(res.ok, true);
   assert.equal(res.result.status, "VERIFIED_MATCH");
   assert.equal(res.result.stage2JwsValid, true);
@@ -136,7 +136,7 @@ test("Unauthorized-caller defense: wrong secret fails Stage-2, returns Human-Des
 test("Decoy shelter returns identical 403 CHALLENGE_PROOF_MISMATCH as wrong secret", async () => {
   const hub = new HubCore({ useLiveEdge: false });
   await hub.runBlindShelterScan();
-  const decoyRes = await hub.verifyFamilyChallenge("railway-camp", "Chintu");
+  const decoyRes = await hub.verifyFamilyChallenge("railway-camp", "Pippin");
   assert.equal(decoyRes.ok, false);
   assert.equal(decoyRes.code, "CHALLENGE_PROOF_MISMATCH");
   assert.ok(decoyRes.humanDeskEscalation);
@@ -154,10 +154,10 @@ test("Stage-2 challenge rejects empty family secret cleanly", async () => {
 test("Server-owned ES256 JWKS: authentic pass verifies, 1-byte tamper fails, and attacker-forged key fails", async () => {
   const edge = new ShelterEdgeNode({
     shelterId: "st-jude-gym",
-    shelterName: "St. Jude School Gym Shelter",
+    shelterName: "Harborview Civic Gymnasium",
     coordinatorDesk: "Desk B",
     originUrl: "https://lanternline-shelter-gym.pages.dev",
-    profile: { ageBand: "7-9", clothingColor: "red", languages: ["kannada"], foundZone: "sector-4", familySecret: "Chintu" },
+    profile: { ageBand: "7-9", clothingColor: "red", languages: ["english"], foundZone: "sector-4", familySecret: "Pippin" },
   });
 
   const jwks = await edge.exportJwks();
@@ -165,14 +165,14 @@ test("Server-owned ES256 JWKS: authentic pass verifies, 1-byte tamper fails, and
   assert.equal(jwks.keys[0].alg, "ES256");
   assert.equal(jwks.keys[0].kid, "st-jude-gym-edge-p256");
 
-  const ch = await edge.issueStage1Challenge({ ageBand: "7-9", clothingColor: "red", language: "kannada", lastSeenZone: "sector-4" }, "203.0.113.5");
+  const ch = await edge.issueStage1Challenge({ ageBand: "7-9", clothingColor: "red", language: "english", lastSeenZone: "sector-4" }, "203.0.113.5");
   assert.equal(ch.status, 200);
 
-  const proof = await derivePbkdf2ProofHex("Chintu", ch.body.salt, ch.body.pbkdf2Iterations);
+  const proof = await derivePbkdf2ProofHex("Pippin", ch.body.salt, ch.body.pbkdf2Iterations);
   const ver = await edge.verifyStage2Proof({ nonce: ch.body.nonce, proofHex: proof }, "203.0.113.5");
   assert.equal(ver.status, 200);
 
-  const hold = await edge.issueStage3Hold({ matchToken: ver.body.matchToken, guardianLabel: "Meera", expectedVersion: ver.body.version }, "203.0.113.5");
+  const hold = await edge.issueStage3Hold({ matchToken: ver.body.matchToken, guardianLabel: "Elena", expectedVersion: ver.body.version }, "203.0.113.5");
   assert.equal(hold.status, 200);
 
   // Authentic verification against shelter JWKS
@@ -191,7 +191,7 @@ test("Server-owned ES256 JWKS: authentic pass verifies, 1-byte tamper fails, and
     shelterId: "st-jude-gym",
     shelterName: "Attacker Forge",
     coordinatorDesk: "Desk B",
-    profile: { ageBand: "7-9", clothingColor: "red", languages: ["kannada"], foundZone: "sector-4", familySecret: "Chintu" },
+    profile: { ageBand: "7-9", clothingColor: "red", languages: ["english"], foundZone: "sector-4", familySecret: "Pippin" },
   });
   const forged = await attackerNode.signServerJws(authentic.payload);
   const forgedCheck = await verifyJwsWithJwk(forged.jws, jwks.keys[0]);
@@ -201,9 +201,9 @@ test("Server-owned ES256 JWKS: authentic pass verifies, 1-byte tamper fails, and
 test("ShelterEdgeNode: server-side IP rate limit returns HTTP 429 and duplicate hold returns HTTP 409", async () => {
   const edge = new ShelterEdgeNode({
     shelterId: "st-jude-gym",
-    shelterName: "St. Jude",
+    shelterName: "Harborview Civic Gymnasium",
     coordinatorDesk: "Desk B",
-    profile: { ageBand: "7-9", clothingColor: "red", languages: ["kannada"], foundZone: "sector-4", familySecret: "Chintu" },
+    profile: { ageBand: "7-9", clothingColor: "red", languages: ["english"], foundZone: "sector-4", familySecret: "Pippin" },
     iterations: 1000, // fast iterations for rate-limit unit test
   });
   const t0 = 1_700_000_000_000;
@@ -217,9 +217,9 @@ test("ShelterEdgeNode: server-side IP rate limit returns HTTP 429 and duplicate 
 
   // Duplicate hold lock returns 409
   const ch = await edge.issueStage1Challenge({ ageBand: "7-9", clothingColor: "red" }, "198.51.100.9", t0);
-  const proof = await derivePbkdf2ProofHex("Chintu", ch.body.salt, 1000);
+  const proof = await derivePbkdf2ProofHex("Pippin", ch.body.salt, 1000);
   const ver = await edge.verifyStage2Proof({ nonce: ch.body.nonce, proofHex: proof }, "198.51.100.9", t0 + 500);
-  const h1 = await edge.issueStage3Hold({ matchToken: ver.body.matchToken, guardianLabel: "Meera", expectedVersion: ver.body.version }, "198.51.100.9", t0 + 1000);
+  const h1 = await edge.issueStage3Hold({ matchToken: ver.body.matchToken, guardianLabel: "Elena", expectedVersion: ver.body.version }, "198.51.100.9", t0 + 1000);
   assert.equal(h1.status, 200);
   const h2 = await edge.issueStage3Hold({ matchToken: ver.body.matchToken, guardianLabel: "Impostor", expectedVersion: h1.body.version }, "198.51.100.9", t0 + 2000);
   assert.equal(h2.status, 409);
@@ -242,9 +242,9 @@ test("EdgeRateGuard: enforces 6 req/min per IP and resets after 60s window", () 
 test("EdgeRateGuard: prevents concurrent duplicate 30-minute hold locks on same matchToken", () => {
   const guard = new EdgeRateGuard();
   const t0 = 1_700_000_000_000;
-  assert.equal(guard.acquireHoldLock("LL-ST-JUDE-GYM-ABCD1234", "Meera", t0).ok, true);
+  assert.equal(guard.acquireHoldLock("LL-ST-JUDE-GYM-ABCD1234", "Elena", t0).ok, true);
   assert.equal(guard.acquireHoldLock("LL-ST-JUDE-GYM-ABCD1234", "Impostor", t0 + 60_000).ok, false);
-  assert.equal(guard.acquireHoldLock("LL-ST-JUDE-GYM-ABCD1234", "Meera", t0 + 31 * 60_000).ok, true);
+  assert.equal(guard.acquireHoldLock("LL-ST-JUDE-GYM-ABCD1234", "Elena", t0 + 31 * 60_000).ok, true);
 });
 
 // 8. HubCore input validation refusals (every field)
@@ -275,7 +275,7 @@ test("HubCore: refuses callback hold with stale older expectedVersion", async ()
   await hub.verifyFamilyChallenge("st-jude-gym");
   const res = await hub.issueCallbackToken({
     shelterId: "st-jude-gym",
-    guardianLabel: "Meera",
+    guardianLabel: "Elena",
     expectedVersion: 1,
   });
   assert.equal(res.ok, false);
@@ -288,7 +288,7 @@ test("HubCore: refuses callback hold with stale newer expectedVersion", async ()
   await hub.verifyFamilyChallenge("st-jude-gym");
   const res = await hub.issueCallbackToken({
     shelterId: "st-jude-gym",
-    guardianLabel: "Meera",
+    guardianLabel: "Elena",
     expectedVersion: 999,
   });
   assert.equal(res.ok, false);
@@ -301,7 +301,7 @@ test("HubCore: refuses callback hold with unknown shelterId", async () => {
   await hub.verifyFamilyChallenge("st-jude-gym");
   const res = await hub.issueCallbackToken({
     shelterId: "unknown-shelter",
-    guardianLabel: "Meera",
+    guardianLabel: "Elena",
     expectedVersion: hub.getPublicState().version,
   });
   assert.equal(res.ok, false);
@@ -314,7 +314,7 @@ test("HubCore: refuses callback hold with short guardianLabel", async () => {
   await hub.verifyFamilyChallenge("st-jude-gym");
   const res = await hub.issueCallbackToken({
     shelterId: "st-jude-gym",
-    guardianLabel: "M",
+    guardianLabel: "E",
     expectedVersion: hub.getPublicState().version,
   });
   assert.equal(res.ok, false);
@@ -349,7 +349,7 @@ test("ShelterEngine: rejects forged matchToken from another shelter", async () =
   const eng = new GymEngine(GymData.PRIVATE_ROSTER, GymData.SITE_INFO);
   const res = await eng.placeCallbackHold({
     matchToken: "LL-OTHER-SHELTER-12345678",
-    guardianLabel: "Meera",
+    guardianLabel: "Elena",
     expectedVersion: 1,
   });
   assert.equal(res.ok, false);
@@ -388,18 +388,15 @@ const SHELTER_DIRS = [
 ];
 
 for (const dir of SHELTER_DIRS) {
-  test(`Cloudflare Pages Functions (${dir}): /.well-known/jwks.json and /api/{challenge,verify,hold} exist`, () => {
-    const requiredFns = [
-      "functions/_edge-core.js",
-      "functions/_shared.js",
-      "functions/.well-known/jwks.json.js",
-      "functions/api/challenge.js",
-      "functions/api/verify.js",
-      "functions/api/hold.js",
-    ];
-    for (const rel of requiredFns) {
+  test(`Cloudflare Pages Functions (${dir}): _middleware.js and _edge-core.js exist`, () => {
+    for (const rel of ["functions/_edge-core.js", "functions/_middleware.js"]) {
       assert.equal(fs.existsSync(path.join(repoRoot, dir, rel)), true, `Missing ${dir}/${rel}`);
     }
+    const mw = fs.readFileSync(path.join(repoRoot, dir, "functions/_middleware.js"), "utf8");
+    assert.ok(mw.includes("/.well-known/jwks.json"));
+    assert.ok(mw.includes("/api/challenge"));
+    assert.ok(mw.includes("/api/verify"));
+    assert.ok(mw.includes("/api/hold"));
   });
 }
 

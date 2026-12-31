@@ -9,7 +9,7 @@ import { execFileSync } from "node:child_process";
 
 const AGE_BANDS = ["0-3", "4-6", "7-9", "10-12", "13-17"];
 const CLOTHING_COLORS = ["red", "blue", "yellow", "green", "white", "black", "grey", "orange", "pink"];
-const LANGUAGES = ["kannada", "english", "hindi", "tamil", "telugu", "malayalam", "urdu", "marathi"];
+const LANGUAGES = ["english", "spanish", "french", "arabic", "mandarin", "hindi", "kannada", "tamil", "telugu", "malayalam", "urdu", "marathi"];
 const ZONES = ["sector-1", "sector-2", "sector-3", "sector-4", "sector-5", "railway-station", "bus-depot"];
 
 export function parseRosterCsv(csvText) {

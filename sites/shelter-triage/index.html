@@ -3,28 +3,58 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>District General Triage — LanternLine Sovereign Node</title>
+  <title>Mercy Regional Pediatric Triage — LanternLine Sovereign Shelter Node</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="assistant.css">
   <script type="module" src="script.js"></script>
   <script type="module" src="site.js"></script>
+  <script defer src="shelter-radar.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
-      <div>
-        <span class="pill">Sovereign Shelter Node · Zero-Roster-Leakage</span>
-        <h1>District General Triage</h1>
-        <p class="subtitle">Sector 3 — Hospital Road · 24/7 Emergency Operations · Pediatric Intake Window 2</p>
+      <div class="brand-group">
+        <div class="node-orb" aria-hidden="true"></div>
+        <div>
+          <span class="pill">Sovereign Shelter Node · Zero-Roster-Leakage</span>
+          <h1>Mercy Regional Pediatric Triage</h1>
+          <p class="subtitle">Zone 3 — Hospital Corridor · 24/7 Pediatric Triage & First Aid · Pediatric Intake Window 2</p>
+        </div>
       </div>
-      <div class="drill-tag">Synthetic Disaster-Drill Data</div>
+      <div class="header-badges">
+        <span id="edge-jwks-status" class="jwks-pill">Checking Edge JWKS…</span>
+        <span class="drill-tag">Coastal Typhoon Meridian · Synthetic Drill</span>
+        <a class="hub-back-link" href="https://lanternline-hub.pages.dev">← LanternLine 3D Hub</a>
+      </div>
     </div>
   </header>
+
+  <section class="container">
+    <div class="vault-hero">
+      <div class="vault-copy">
+        <span class="pill">Pediatric Triage Beacon · Sovereign Edge Origin</span>
+        <h2>Private intake roster sealed inside this origin. Zero rows leave this shelter.</h2>
+        <p>Open — 12 pediatric intake cases (synthetic drill data). Every incoming query is filtered by constant-shape anti-enumeration rules and verified via live Cloudflare Pages Edge Functions (<code>/api/challenge</code>, <code>/api/verify</code>, <code>/api/hold</code>, <code>/.well-known/jwks.json</code>).</p>
+        <div class="vault-meta-grid">
+          <div class="vault-meta-chip"><strong>0 Rows</strong><span>Roster Exported</span></div>
+          <div class="vault-meta-chip"><strong>210,000×</strong><span>PBKDF2-SHA256</span></div>
+          <div class="vault-meta-chip"><strong>ES256 JWKS</strong><span>Server-Signed Pass</span></div>
+        </div>
+      </div>
+      <div class="radar-wrap">
+        <canvas id="vault-radar-canvas" data-accent="#34d399" data-accent-rgb="52, 211, 153" data-roster-count="12" aria-label="Live cryptographic vault perimeter radar"></canvas>
+        <div class="radar-caption">
+          <span>PERIMETER GUARD: ACTIVE</span>
+          <span>6 REQ/MIN IP LIMIT</span>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <main class="container grid">
     <section class="card">
       <h2>Zero-Key Blind Match Console</h2>
-      <p class="muted">Enter at least <strong>two coarse descriptors</strong>. Private child records stay sealed inside this browser node — only a signed 0–3 confidence tier is ever returned.</p>
+      <p class="muted">Enter at least <strong>two coarse descriptors</strong>. Private child records stay sealed inside this sovereign node — only a signed 0–3 confidence tier or constant-shape challenge is ever returned.</p>
       <form id="blind-match-form" class="form-grid">
         <label>
           Age Band
@@ -56,9 +86,13 @@
           Primary Language
           <select name="language">
             <option value="">(select)</option>
-            <option value="kannada" selected>Kannada</option>
-            <option value="english">English</option>
+            <option value="english" selected>English</option>
+            <option value="spanish">Spanish</option>
+            <option value="french">French</option>
+            <option value="arabic">Arabic</option>
+            <option value="mandarin">Mandarin</option>
             <option value="hindi">Hindi</option>
+            <option value="kannada">Kannada</option>
             <option value="tamil">Tamil</option>
             <option value="telugu">Telugu</option>
             <option value="malayalam">Malayalam</option>
@@ -70,18 +104,18 @@
           Last Seen Zone
           <select name="lastSeenZone">
             <option value="">(select)</option>
-            <option value="sector-1">Sector 1</option>
-            <option value="sector-2">Sector 2</option>
-            <option value="sector-3">Sector 3</option>
-            <option value="sector-4" selected>Sector 4</option>
-            <option value="sector-5">Sector 5</option>
-            <option value="railway-station">Railway Station</option>
-            <option value="bus-depot">Bus Depot</option>
+            <option value="sector-1">Zone 1 — West Marina</option>
+            <option value="sector-2">Zone 2 — Civic Plaza</option>
+            <option value="sector-3">Zone 3 — Hospital Corridor</option>
+            <option value="sector-4" selected>Zone 4 — North Harbor</option>
+            <option value="sector-5">Zone 5 — South Ward</option>
+            <option value="railway-station">Central Rail Concourse</option>
+            <option value="bus-depot">Regional Bus Terminal</option>
           </select>
         </label>
         <label>
           First Initial (Optional)
-          <input type="text" name="firstInitial" maxlength="1" value="A" placeholder="e.g. A">
+          <input type="text" name="firstInitial" maxlength="1" value="L" placeholder="e.g. L">
         </label>
         <div class="form-actions">
           <button type="submit" class="btn-primary">Run Blind Match</button>
@@ -97,7 +131,7 @@
       <div class="stats-row">
         <div class="stat"><span id="stat-allowed">0</span><small>Allowed</small></div>
         <div class="stat stat-warn"><span id="stat-blocked">0</span><small>Blocked Probes</small></div>
-        <div class="stat"><span id="stat-holds">0</span><small>Pediatric Intake Window 2 Holds</small></div>
+        <div class="stat"><span id="stat-holds">0</span><small>Intake Holds</small></div>
         <div class="stat"><span id="stat-version">v1</span><small>State Ver</small></div>
       </div>
       <ul id="audit-log-list" class="audit-list"></ul>
@@ -105,8 +139,8 @@
   </main>
 
   <section id="assistant" class="container assistant card" aria-labelledby="assistant-heading">
-    <h2 id="assistant-heading">Ask District General Triage</h2>
-    <p>Run a scoped blind match, check shelter hours and shuttle info, or place a confirmed 30-minute Pediatric Intake Window 2 coordinator callback hold.</p>
+    <h2 id="assistant-heading">Ask Mercy Regional Pediatric Triage</h2>
+    <p>Run a scoped blind match, check shelter status and relief shuttle schedules, or place a confirmed 30-minute coordinator callback hold at Pediatric Intake Window 2.</p>
     <p class="assistant-note">Your messages and this page's public data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
     <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the blind-match console above.</p>
     <div id="agent-app">

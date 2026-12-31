@@ -1,4 +1,4 @@
-// LanternLine Hub — Zero-Database Post-Disaster Reunification Core.
+// LanternLine Hub — Global Zero-Database Post-Disaster Reunification Core.
 // Protocol:
 //   Stage 1: Constant-Shape Blind Filter (ALL 4 shelters return CHALLENGE_REQUIRED + decoy/real nonce; 0 bits presence leaked)
 //   Stage 2: Phonetic Typo-Tolerant PBKDF2-HMAC-SHA256 (210,000 iterations) Salted Challenge-Response
@@ -18,7 +18,7 @@ export class HubCore {
   static PBKDF2_ITERATIONS = PBKDF2_ITERATIONS;
   static AGE_BANDS = ["0-3", "4-6", "7-9", "10-12", "13-17"];
   static CLOTHING_COLORS = ["red", "blue", "yellow", "green", "white", "black", "grey", "orange", "pink"];
-  static LANGUAGES = ["kannada", "english", "hindi", "tamil", "telugu", "malayalam", "urdu", "marathi"];
+  static LANGUAGES = ["english", "spanish", "french", "arabic", "mandarin", "hindi", "kannada", "tamil", "telugu", "malayalam", "urdu", "marathi"];
   static ZONES = ["sector-1", "sector-2", "sector-3", "sector-4", "sector-5", "railway-station", "bus-depot"];
 
   static SHELTERS = [
@@ -26,51 +26,51 @@ export class HubCore {
       shelterId: "st-jude-gym",
       slug: "shelter-gym",
       originUrl: "https://lanternline-shelter-gym.pages.dev",
-      name: "St. Jude School Gym Shelter",
-      zone: "Sector 4 — Hebbal East",
+      name: "Harborview Civic Gymnasium",
+      zone: "Zone 4 — North Harbor",
       distanceKm: 1.4,
       mapX: 64,
       mapY: 36,
       status: "Open — 24/7 Emergency Operations",
       coordinatorDesk: "Desk B (Gymnasium North Entrance)",
-      shuttleNote: "Relief shuttle every 20 min from Central Railway Relief Camp.",
+      shuttleNote: "Relief shuttle every 20 min from Central Rail Transit Relief Camp.",
     },
     {
       shelterId: "district-triage",
       slug: "shelter-triage",
       originUrl: "https://lanternline-shelter-triage.pages.dev",
-      name: "District General Triage",
-      zone: "Sector 3 — Hospital Road",
+      name: "Mercy Regional Pediatric Triage",
+      zone: "Zone 3 — Hospital Corridor",
       distanceKm: 2.8,
       mapX: 34,
       mapY: 42,
       status: "Open — Pediatric Triage & First Aid",
       coordinatorDesk: "Pediatric Intake Window 2",
-      shuttleNote: "Requires medical guardian ID verification.",
+      shuttleNote: "Requires physical guardian government ID verification.",
     },
     {
       shelterId: "railway-camp",
       slug: "shelter-rail",
       originUrl: "https://lanternline-shelter-rail.pages.dev",
-      name: "Central Railway Relief Camp",
-      zone: "Railway Station — Platform 1 Hall",
+      name: "Central Rail Transit Relief Camp",
+      zone: "Central Rail Concourse — Platform 1",
       distanceKm: 4.1,
       mapX: 25,
       mapY: 72,
       status: "Open — Transit Evacuee Camp",
       coordinatorDesk: "Platform 1 Help Booth",
-      shuttleNote: "Direct shuttle running to St. Jude School Gym Shelter.",
+      shuttleNote: "Direct shuttle running to Harborview Civic Gymnasium.",
     },
     {
       shelterId: "community-hall",
       slug: "shelter-hall",
       originUrl: "https://lanternline-shelter-hall.pages.dev",
-      name: "Koramangala Community Hall",
-      zone: "Sector 5 — South Ward",
+      name: "Southgate Community Relief Hall",
+      zone: "Zone 5 — South Ward",
       distanceKm: 5.6,
       mapX: 74,
       mapY: 74,
-      status: "At Capacity — Overflow routing to St. Jude Gym",
+      status: "At Capacity — Overflow routing to Harborview Gym",
       coordinatorDesk: "Main Gate Registry",
       shuttleNote: "Overflow bus every 30 min.",
     },
@@ -78,10 +78,10 @@ export class HubCore {
 
   // Offline drill fallback profiles (used ONLY when browser has no network or in offline unit tests).
   static DRILL_PROFILES = {
-    "st-jude-gym": { ageBand: "7-9", clothingColor: "red", languages: ["kannada", "english"], foundZone: "sector-4", familySecret: "Chintu" },
-    "district-triage": { ageBand: "7-9", clothingColor: "blue", languages: ["kannada"], foundZone: "sector-3", familySecret: "Bittu" },
-    "railway-camp": { ageBand: "13-17", clothingColor: "black", languages: ["hindi"], foundZone: "railway-station", familySecret: "Sonu" },
-    "community-hall": { ageBand: "4-6", clothingColor: "yellow", languages: ["tamil"], foundZone: "sector-5", familySecret: "Kutty" },
+    "st-jude-gym": { ageBand: "7-9", clothingColor: "red", languages: ["english", "spanish", "kannada"], foundZone: "sector-4", familySecret: "Pippin" },
+    "district-triage": { ageBand: "7-9", clothingColor: "blue", languages: ["english", "spanish"], foundZone: "sector-3", familySecret: "Bramble" },
+    "railway-camp": { ageBand: "13-17", clothingColor: "black", languages: ["french", "english"], foundZone: "railway-station", familySecret: "Koda" },
+    "community-hall": { ageBand: "4-6", clothingColor: "yellow", languages: ["arabic", "english"], foundZone: "sector-5", familySecret: "Sunny" },
   };
 
   constructor(options = {}) {
@@ -92,18 +92,18 @@ export class HubCore {
 
     // Direct PII & family secret sealed strictly in browser sly_data (0 bytes sent in plaintext)
     this._privateVault = {
-      child_full_name: "Aarav Kulkarni",
+      child_full_name: "Leo Vance",
       distinguishing_mark: "Small crescent scar on left eyebrow",
-      guardian_phone: "+91-98450-00192 (Drill)",
-      family_secret: "Chintu",
+      guardian_phone: "+1-555-019-4820 (Drill)",
+      family_secret: "Pippin",
     };
 
     // Exact 4 coarse bucket fields permitted on the wire
     this.searchDraft = {
-      guardianLabel: "Meera",
+      guardianLabel: "Elena",
       ageBand: "7-9",
       clothingColor: "red",
-      language: "kannada",
+      language: "english",
       lastSeenZone: "sector-4",
     };
 
@@ -541,7 +541,7 @@ export class HubCore {
 
   getPublicState() {
     return {
-      scenario: "Bengaluru Sector 4 Flash-Flood Reunification Drill (Synthetic Data)",
+      scenario: "Coastal Typhoon Meridian — UN-OCHA Synthetic Emergency Drill",
       version: this.version,
       searchDraft: { ...this.searchDraft },
       privacyVaultStatus: this.getPrivateVaultSummary(),

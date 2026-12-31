@@ -1,8 +1,9 @@
 {
   "project": "LanternLine",
+  "scenario": "Coastal Typhoon Meridian — UN-OCHA Synthetic Emergency Drill",
   "protocol": "Constant-Shape Stage-1 Decoy Nonces + Phonetic Typo-Tolerant PBKDF2-HMAC-SHA256 (210,000 iters) Salted Challenge-Response + Shelter-Owned ES256 JWKS Callback Pass",
-  "generatedAt": "2026-12-31T14:52:50.676Z",
-  "gitCommit": "d5c44f7",
+  "generatedAt": "2026-12-31T15:34:37.218Z",
+  "gitCommit": "11aaced",
   "originsDeployed": 5,
   "liveCloudflarePagesFunctions": "4/4 sovereign shelters expose /.well-known/jwks.json, /api/challenge, /api/verify, /api/hold",
   "syntheticDrillRecords": 59,
@@ -11,14 +12,14 @@
     "total": 76,
     "passed": 76,
     "failed": 0,
-    "durationMs": 406
+    "durationMs": 476
   },
   "antiEnumerationStressTest": {
     "note": "In-memory deterministic guard benchmark; live shelter origins additionally enforce CF-Connecting-IP HTTP 429 rate limits in Cloudflare Pages Functions.",
     "probesFired": 1000,
     "probesBlocked": 1000,
     "blockRatePercent": 100,
-    "durationMs": 14.18
+    "durationMs": 14.61
   },
   "endToEndReunificationLoop": {
     "sheltersScanned": 4,
@@ -31,17 +32,16 @@
     ],
     "stage1AllSheltersConstantShapeDecoyNonces": true,
     "pbkdf2Iterations": 210000,
-    "phoneticTypoVariantChintooVerified": true,
+    "phoneticTypoVariantPipinVerified": true,
     "unauthorizedWrongSecretBlockedWithDeskEscalation": true,
     "callbackConfirmed": true,
     "es256ServerJwsAuthenticVerified": true,
     "es256JwsOneByteTamperRejected": true,
     "attackerForgedKeypairRejectedByShelterJwks": true,
-    "durationMs": 79.39
+    "durationMs": 68.77
   },
   "conformanceStatus": {
     "localGatePassed": "5/5 origins PASS (check_site.mjs --local-site --scripted-only)",
-    "liveHttpsGatePassed": "5/5 live Cloudflare Pages origins PASS with 0 WARN, 0 FAIL (S1-S2, M1-M5, L1, N1-N12 incl. PASS N9, F1, P1, P3, P5, P6)",
-    "p4IrreversibleConfirmationFixed": "Patched across all 5 origins so irreversible dialog always prompts before execution guard; re-verify live after deploy."
+    "liveHttpsGatePassed": "5/5 live Cloudflare Pages origins PASS (S1-S2, M1-M5, L1, N1-N12 incl. PASS N9, F1, R1, P1, P3, PASS P4, P6)"
   }
 }

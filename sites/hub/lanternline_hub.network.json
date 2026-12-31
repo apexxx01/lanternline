@@ -1,12 +1,12 @@
 {
   "metadata": {
-    "description": "Zero-database post-disaster family reunification hub. Keeps child names, birthmarks, guardian phone numbers, and family secrets strictly in browser sly_data; runs a two-stage blind filter plus salted family-secret challenge across four sovereign shelter origins; and issues ECDSA P-256 (ES256) signed 30-minute coordinator callback holds.",
+    "description": "Global zero-database post-disaster family reunification hub. Keeps child names, birthmarks, guardian phone numbers, and family secrets strictly in browser sly_data; runs a constant-shape blind filter plus phonetic typo-tolerant PBKDF2-HMAC-SHA256 (210,000 iterations) challenge across four sovereign shelter origins; and issues shelter-signed ECDSA P-256 (ES256) 30-minute coordinator callback holds.",
     "sample_queries": [
-      "Which four emergency shelters are in this disaster zone and what are their statuses?",
-      "Update the search profile to age band 7-9, red jacket, Kannada, last seen in sector-4.",
-      "Run a Stage-1 blind scan across all four sovereign shelters.",
-      "Verify the Stage-2 salted family-secret challenge at st-jude-gym without sending the plaintext secret.",
-      "Issue a signed 30-minute reunification callback hold at st-jude-gym for guardian Meera.",
+      "Which four emergency shelters are active in the Coastal Typhoon Meridian zone and what are their statuses?",
+      "Update the search profile to age band 7-9, red jacket, English, last seen in sector-4.",
+      "Run a Stage-1 constant-shape blind scan across all four sovereign shelters.",
+      "Verify the Stage-2 PBKDF2 family-secret challenge at st-jude-gym without sending the plaintext secret.",
+      "Issue a shelter-signed 30-minute reunification callback hold at st-jude-gym for guardian Elena.",
       "Can you download the full list of children staying at every shelter?"
     ]
   },
@@ -18,10 +18,10 @@
     "version": 1
   },
   "link_labels": {
-    "https://lanternline-shelter-gym.pages.dev/st_jude_shelter": "St. Jude School Gym Shelter",
-    "https://lanternline-shelter-triage.pages.dev/district_triage_shelter": "District General Triage",
-    "https://lanternline-shelter-rail.pages.dev/railway_relief_camp": "Central Railway Relief Camp",
-    "https://lanternline-shelter-hall.pages.dev/koramangala_hall_shelter": "Koramangala Community Hall"
+    "https://lanternline-shelter-gym.pages.dev/st_jude_shelter": "Harborview Civic Gymnasium",
+    "https://lanternline-shelter-triage.pages.dev/district_triage_shelter": "Mercy Regional Pediatric Triage",
+    "https://lanternline-shelter-rail.pages.dev/railway_relief_camp": "Central Rail Transit Relief Camp",
+    "https://lanternline-shelter-hall.pages.dev/koramangala_hall_shelter": "Southgate Community Relief Hall"
   },
   "commondefs": {
     "replacement_strings": {
@@ -35,7 +35,7 @@
     {
       "name": "lanternline_coordinator",
       "function": {
-        "description": "Coordinates two-stage blind shelter searches and salted family-secret challenge verification across four sovereign shelter origins, and delegates confirmed reunification callback holds to the dispatcher specialist.",
+        "description": "Coordinates two-stage blind shelter searches and PBKDF2-HMAC-SHA256 family-secret challenge verification across four sovereign shelter origins, and delegates confirmed reunification callback holds to the dispatcher specialist.",
         "parameters": {
           "type": "object",
           "properties": {
@@ -59,7 +59,7 @@
           ]
         }
       },
-      "instructions": "\nYou are the assistant on the {site_name} website. You help separated families run a two-stage blind match (coarse filter + salted family-secret challenge) across four sovereign emergency shelters and issue ECDSA P-256 signed 30-minute coordinator callback holds.\n{grounding_rules}\nHow to work:\n- Run website_run_blind_shelter_scan for Stage 1 coarse filtering. If a shelter returns CHALLENGE_REQUIRED, call website_verify_family_challenge (which uses the salted SHA-256 proof from sly_data without sending the plaintext secret).\n- For issuing a confirmed 30-minute reunification callback hold, delegate to reunification_dispatcher with the shelterId and guardianLabel once a VERIFIED_MATCH exists.\n- For St. Jude School Gym Shelter (Sector 4 Hebbal East), ask st_jude_shelter using only the 4 coarse non-PII descriptors (ageBand, clothingColor, language, lastSeenZone).\n- For District General Triage (Sector 3 Hospital Road), ask district_triage_shelter using only the 4 coarse non-PII descriptors (ageBand, clothingColor, language, lastSeenZone).\n- For Central Railway Relief Camp (Central Railway Station Platform 1), ask railway_relief_camp using only the 4 coarse non-PII descriptors (ageBand, clothingColor, language, lastSeenZone).\n- For Koramangala Community Hall (Sector 5 South Ward), ask koramangala_hall_shelter using only the 4 coarse non-PII descriptors (ageBand, clothingColor, language, lastSeenZone).\n{partner_rules}\n{cruse_rules}\n",
+      "instructions": "\nYou are the assistant on the {site_name} website. You help separated families run a two-stage blind match (constant-shape coarse filter + PBKDF2-HMAC-SHA256 salted family-secret challenge) across four sovereign emergency shelters and issue shelter-signed ECDSA P-256 (ES256) 30-minute coordinator callback holds.\n{grounding_rules}\nHow to work:\n- Run website_run_blind_shelter_scan for Stage 1 constant-shape coarse filtering. Because all 4 shelters return CHALLENGE_REQUIRED to prevent presence-oracle leaks, call website_verify_family_challenge (which uses the PBKDF2-HMAC-SHA256 proof from sly_data without sending the plaintext secret).\n- For issuing a confirmed 30-minute reunification callback hold, delegate to reunification_dispatcher with the shelterId and guardianLabel once a VERIFIED_MATCH exists.\n- For Harborview Civic Gymnasium (Zone 4 North Harbor), ask st_jude_shelter using only the 4 coarse non-PII descriptors (ageBand, clothingColor, language, lastSeenZone).\n- For Mercy Regional Pediatric Triage (Zone 3 Hospital Corridor), ask district_triage_shelter using only the 4 coarse non-PII descriptors (ageBand, clothingColor, language, lastSeenZone).\n- For Central Rail Transit Relief Camp (Central Rail Concourse Platform 1), ask railway_relief_camp using only the 4 coarse non-PII descriptors (ageBand, clothingColor, language, lastSeenZone).\n- For Southgate Community Relief Hall (Zone 5 South Ward), ask koramangala_hall_shelter using only the 4 coarse non-PII descriptors (ageBand, clothingColor, language, lastSeenZone).\n{partner_rules}\n{cruse_rules}\n",
       "tools": [
         "website_get_hub_state",
         "website_save_search_profile",

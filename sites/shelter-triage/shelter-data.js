@@ -3,21 +3,21 @@
 
 export class ShelterData {
   static SITE_INFO = {
-  "shelterId": "district-triage",
-  "name": "District General Triage",
-  "zone": "Sector 3 — Hospital Road",
-  "address": "88 District Hospital Rd, Sector 3, Bengaluru 560024",
-  "coordinatorDesk": "Pediatric Intake Window 2",
-  "hotline": "+91-80-5550-0198 (Drill Line)",
-  "capacityStatus": "Open — 12 pediatric triage minors sheltered (synthetic drill data)",
-  "intakeHours": "24/7 Emergency Operations",
-  "shuttleNote": "Ambulance & medical transfer link to Sector 4 shelters.",
-  "verificationRule": "Medical guardian ID + signed callback hold required at Pediatric Intake Window 2.",
-  "isSyntheticDrillData": true
-};
+      "shelterId": "district-triage",
+      "name": "Mercy Regional Pediatric Triage",
+      "zone": "Zone 3 — Hospital Corridor",
+      "address": "88 Mercy Medical Pkwy, Zone 3, Port Meridian",
+      "coordinatorDesk": "Pediatric Intake Window 2",
+      "hotline": "+1-555-014-3302 (Drill Line)",
+      "capacityStatus": "Open — 12 pediatric intake cases (synthetic drill data)",
+      "intakeHours": "24/7 Pediatric Triage & First Aid",
+      "shuttleNote": "Medical transport links to Harborview Civic Gymnasium every 30 minutes.",
+      "verificationRule": "In-person guardian government ID + ES256 callback pass required at Intake Window 2.",
+      "isSyntheticDrillData": true
+  };
   static AGE_BANDS = ["0-3","4-6","7-9","10-12","13-17"];
   static CLOTHING_COLORS = ["red","blue","yellow","green","white","black","grey","orange","pink"];
-  static LANGUAGES = ["kannada","english","hindi","tamil","telugu","malayalam","urdu","marathi"];
+  static LANGUAGES = ["english", "spanish", "french", "arabic", "mandarin", "hindi", "kannada", "tamil", "telugu", "malayalam", "urdu", "marathi"];
   static ZONES = ["sector-1","sector-2","sector-3","sector-4","sector-5","railway-station","bus-depot"];
   static PRIVATE_ROSTER = [
   {

@@ -3,21 +3,21 @@
 
 export class ShelterData {
   static SITE_INFO = {
-  "shelterId": "community-hall",
-  "name": "Koramangala Community Hall",
-  "zone": "Sector 5 — South Ward",
-  "address": "12 Civic Center Ave, Sector 5, Bengaluru 560034",
-  "coordinatorDesk": "Main Gate Registry",
-  "hotline": "+91-80-5550-0277 (Drill Line)",
-  "capacityStatus": "At Capacity — 14 minors sheltered; overflow routed to St. Jude Gym (synthetic drill data)",
-  "intakeHours": "24/7 Emergency Operations",
-  "shuttleNote": "Overflow bus every 30 minutes to St. Jude School Gym Shelter.",
-  "verificationRule": "In-person guardian ID + callback hold code at Main Gate Registry.",
-  "isSyntheticDrillData": true
-};
+      "shelterId": "community-hall",
+      "name": "Southgate Community Relief Hall",
+      "zone": "Zone 5 — South Ward",
+      "address": "215 Southgate Commons, Zone 5, Port Meridian",
+      "coordinatorDesk": "Main Gate Registry",
+      "hotline": "+1-555-014-5520 (Drill Line)",
+      "capacityStatus": "At Capacity — 14 minors sheltered; overflow routing to Harborview Gym",
+      "intakeHours": "24/7 Emergency Registry",
+      "shuttleNote": "Overflow relief bus to Harborview Civic Gymnasium every 30 minutes.",
+      "verificationRule": "In-person guardian government ID + ES256 callback pass required at Main Gate Registry.",
+      "isSyntheticDrillData": true
+  };
   static AGE_BANDS = ["0-3","4-6","7-9","10-12","13-17"];
   static CLOTHING_COLORS = ["red","blue","yellow","green","white","black","grey","orange","pink"];
-  static LANGUAGES = ["kannada","english","hindi","tamil","telugu","malayalam","urdu","marathi"];
+  static LANGUAGES = ["english", "spanish", "french", "arabic", "mandarin", "hindi", "kannada", "tamil", "telugu", "malayalam", "urdu", "marathi"];
   static ZONES = ["sector-1","sector-2","sector-3","sector-4","sector-5","railway-station","bus-depot"];
   static PRIVATE_ROSTER = [
   {

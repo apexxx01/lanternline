@@ -3,21 +3,21 @@
 
 export class ShelterData {
   static SITE_INFO = {
-  "shelterId": "railway-camp",
-  "name": "Central Railway Relief Camp",
-  "zone": "Railway Station — Platform 1 Hall",
-  "address": "Platform 1 Concourse, Central Railway Station, Bengaluru 560023",
-  "coordinatorDesk": "Platform 1 Help Booth",
-  "hotline": "+91-80-5550-0211 (Drill Line)",
-  "capacityStatus": "Open — 15 transit evacuee minors sheltered (synthetic drill data)",
-  "intakeHours": "24/7 Emergency Operations",
-  "shuttleNote": "Direct relief shuttle departs every 20 minutes to St. Jude School Gym Shelter.",
-  "verificationRule": "In-person guardian ID + callback verification code at Platform 1 Help Booth.",
-  "isSyntheticDrillData": true
-};
+      "shelterId": "railway-camp",
+      "name": "Central Rail Transit Relief Camp",
+      "zone": "Central Rail Concourse — Platform 1",
+      "address": "Platform 1 Concourse, Central Rail Terminal, Port Meridian",
+      "coordinatorDesk": "Platform 1 Help Booth",
+      "hotline": "+1-555-014-4410 (Drill Line)",
+      "capacityStatus": "Open — 15 transit evacuee minors sheltered (synthetic drill data)",
+      "intakeHours": "24/7 Transit Relief Operations",
+      "shuttleNote": "Direct evacuation shuttle running to Harborview Civic Gymnasium.",
+      "verificationRule": "In-person guardian government ID + ES256 callback pass required at Platform 1 Booth.",
+      "isSyntheticDrillData": true
+  };
   static AGE_BANDS = ["0-3","4-6","7-9","10-12","13-17"];
   static CLOTHING_COLORS = ["red","blue","yellow","green","white","black","grey","orange","pink"];
-  static LANGUAGES = ["kannada","english","hindi","tamil","telugu","malayalam","urdu","marathi"];
+  static LANGUAGES = ["english", "spanish", "french", "arabic", "mandarin", "hindi", "kannada", "tamil", "telugu", "malayalam", "urdu", "marathi"];
   static ZONES = ["sector-1","sector-2","sector-3","sector-4","sector-5","railway-station","bus-depot"];
   static PRIVATE_ROSTER = [
   {

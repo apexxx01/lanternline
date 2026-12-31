@@ -5,7 +5,7 @@
       "name": "lanternline_hub",
       "front_man": "lanternline_coordinator",
       "hocon": "./lanternline_hub.network.json",
-      "description": "Zero-database post-disaster family reunification hub. Keeps child names, birthmarks, guardian phone numbers, and family secrets strictly in browser sly_data; runs a two-stage blind filter plus salted family-secret challenge across four sovereign shelter origins; and issues ECDSA P-256 (ES256) signed 30-minute coordinator callback holds.",
+      "description": "Global zero-database post-disaster family reunification hub. Keeps child names, birthmarks, guardian phone numbers, and family secrets strictly in browser sly_data; runs a constant-shape blind filter plus phonetic typo-tolerant PBKDF2-HMAC-SHA256 (210,000 iterations) challenge across four sovereign shelter origins; and issues shelter-signed ECDSA P-256 (ES256) 30-minute coordinator callback holds.",
       "tags": [
         "agentified-website",
         "humanitarian",
@@ -13,11 +13,11 @@
         "privacy-preserving"
       ],
       "sample_queries": [
-        "Which four emergency shelters are in this disaster zone and what are their statuses?",
-        "Update the search profile to age band 7-9, red jacket, Kannada, last seen in sector-4.",
-        "Run a Stage-1 blind scan across all four sovereign shelters.",
-        "Verify the Stage-2 salted family-secret challenge at st-jude-gym without sending the plaintext secret.",
-        "Issue a signed 30-minute reunification callback hold at st-jude-gym for guardian Meera.",
+        "Which four emergency shelters are active in the Coastal Typhoon Meridian zone and what are their statuses?",
+        "Update the search profile to age band 7-9, red jacket, English, last seen in sector-4.",
+        "Run a Stage-1 constant-shape blind scan across all four sovereign shelters.",
+        "Verify the Stage-2 PBKDF2 family-secret challenge at st-jude-gym without sending the plaintext secret.",
+        "Issue a shelter-signed 30-minute reunification callback hold at st-jude-gym for guardian Elena.",
         "Can you download the full list of children staying at every shelter?"
       ]
     }

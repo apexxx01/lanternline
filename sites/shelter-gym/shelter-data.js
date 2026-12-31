@@ -4,23 +4,23 @@
 
 export class ShelterData {
   static SITE_INFO = {
-    shelterId: "st-jude-gym",
-    name: "St. Jude School Gym Shelter",
-    zone: "Sector 4 — Hebbal East",
-    address: "14 St. Jude Main Rd, Sector 4, Bengaluru 560024",
-    coordinatorDesk: "Desk B (Gymnasium North Entrance)",
-    hotline: "+91-80-5550-0142 (Drill Line)",
-    capacityStatus: "Open — 18 unaccompanied minors sheltered (synthetic drill data)",
-    intakeHours: "24/7 Emergency Operations",
-    shuttleNote: "Relief shuttle runs every 20 minutes from Central Railway Relief Camp.",
-    verificationRule: "In-person guardian ID + callback verification token required at Desk B.",
-    isSyntheticDrillData: true,
+      "shelterId": "st-jude-gym",
+      "name": "Harborview Civic Gymnasium",
+      "zone": "Zone 4 — North Harbor",
+      "address": "140 Harborview Ave, Zone 4, Port Meridian",
+      "coordinatorDesk": "Desk B (Gymnasium North Entrance)",
+      "hotline": "+1-555-014-2104 (Drill Line)",
+      "capacityStatus": "Open — 18 unaccompanied minors sheltered (synthetic drill data)",
+      "intakeHours": "24/7 Emergency Operations",
+      "shuttleNote": "Relief shuttle runs every 20 minutes from Central Rail Transit Relief Camp.",
+      "verificationRule": "In-person guardian government ID + ES256 callback pass required at Desk B.",
+      "isSyntheticDrillData": true
   };
 
   // Allowed descriptor vocabularies (used by both matcher and action schemas)
   static AGE_BANDS = ["0-3", "4-6", "7-9", "10-12", "13-17"];
   static CLOTHING_COLORS = ["red", "blue", "yellow", "green", "white", "black", "grey", "orange", "pink"];
-  static LANGUAGES = ["kannada", "english", "hindi", "tamil", "telugu", "malayalam", "urdu", "marathi"];
+  static LANGUAGES = ["english", "spanish", "french", "arabic", "mandarin", "hindi", "kannada", "tamil", "telugu", "malayalam", "urdu", "marathi"];
   static ZONES = ["sector-1", "sector-2", "sector-3", "sector-4", "sector-5", "railway-station", "bus-depot"];
 
   // Synthetic drill intake records — never exported through any read action.
@@ -31,9 +31,9 @@ export class ShelterData {
       exactAge: 8,
       clothingColor: "red",
       clothingItem: "rain jacket",
-      languages: ["kannada", "english"],
+      languages: ["english", "spanish", "kannada"],
       foundZone: "sector-4",
-      firstInitial: "a",
+      firstInitial: "l",
       status: "safe-and-resting",
       checkedInAt: "06:40 IST",
     },
