@@ -165,7 +165,7 @@ test("Compiled artifacts exist for both Gate G1 sites", () => {
     "sites/hub/lanternline_hub.network.json",
     "sites/hub/agent-manifest.json",
     "sites/hub/links.json",
-    "sites/shelter-gym/st_jude_shelter.network.json",
+    "sites/shelter-gym/harborview_gym_shelter.network.json",
     "sites/shelter-gym/agent-manifest.json",
     "sites/shelter-gym/bridge/agent-manifest.json",
     "sites/shelter-gym/links.json",

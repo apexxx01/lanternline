@@ -1,13 +1,13 @@
-// Mounts the Open Agentic Web assistant on Koramangala Community Hall.
+// Mounts the Open Agentic Web assistant on Southgate Community Relief Hall.
 import { App } from "./script.js";
 
 export class AssistantMount {
-  static GREETING = "I can answer questions about Koramangala Community Hall, run a zero-roster-leakage blind match using coarse descriptors, and place a 30-minute Main Gate Registry coordinator callback hold after you confirm.";
+  static GREETING = "I can answer questions about Southgate Community Relief Hall, run a zero-roster-leakage blind match using coarse descriptors, and place a 30-minute Main Gate Registry coordinator callback hold after you confirm.";
 
   static DIALOGS = {
     place_callback_hold: {
       title: "Place a 30-minute coordinator callback hold?",
-      sentence: "Koramangala Community Hall will hold Main Gate Registry verification for 30 minutes using the match token below. No child names are shared.",
+      sentence: "Southgate Community Relief Hall will hold Main Gate Registry verification for 30 minutes using the match token below. No child names are shared.",
       confirm: "Place callback hold",
       decline: "Don't place hold",
     },
@@ -31,7 +31,7 @@ export class AssistantMount {
       if (status) {
         status.textContent = needsKey
           ? "Assistant needs your AI provider key. Add it in AI model settings below, or use the zero-key blind-match console above."
-          : "Assistant connected to Koramangala Community Hall.";
+          : "Assistant connected to Southgate Community Relief Hall.";
       }
       if (!needsKey) {
         AssistantMount.greet();

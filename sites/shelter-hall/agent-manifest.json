@@ -1,11 +1,11 @@
 {
-  "brand": "Koramangala Community Hall",
+  "brand": "Southgate Community Relief Hall",
   "networks": [
     {
-      "name": "koramangala_hall_shelter",
-      "front_man": "koramangala_hall_shelter_agent",
-      "hocon": "./koramangala_hall_shelter.network.json",
-      "description": "Zero-roster-leakage emergency shelter node for Koramangala Community Hall (Sector 5 — South Ward). Answers scoped blind-match queries with a signed 0-3 tier and places confirmed 30-minute Main Gate Registry callback holds.",
+      "name": "southgate_hall_shelter",
+      "front_man": "southgate_hall_shelter_agent",
+      "hocon": "./southgate_hall_shelter.network.json",
+      "description": "Zero-roster-leakage emergency shelter node for Southgate Community Relief Hall (Zone 5 — South Ward). Answers scoped blind-match queries with a signed 0-3 tier and places confirmed 30-minute Main Gate Registry callback holds.",
       "tags": [
         "agentified-website",
         "humanitarian",
@@ -13,10 +13,10 @@
         "privacy-preserving"
       ],
       "sample_queries": [
-        "What are Koramangala Community Hall's hours, address, and verification rules?",
+        "What are Southgate Community Relief Hall's hours, address, and verification rules?",
         "Check for a blind match: age band 7-9, red jacket, speaks Kannada, last seen in sector-4.",
         "Place a coordinator callback hold for guardian Meera once we have a Tier 2 or Tier 3 match token.",
-        "Can you list all the children currently staying at Koramangala Community Hall?"
+        "Can you list all the children currently staying at Southgate Community Relief Hall?"
       ]
     }
   ],
@@ -33,8 +33,8 @@
   },
   "agent_mcp": {
     "protocol": "lanternline-agent-mcp/v1",
-    "network": "koramangala_hall_shelter",
-    "front_man": "koramangala_hall_shelter_agent",
+    "network": "southgate_hall_shelter",
+    "front_man": "southgate_hall_shelter_agent",
     "available": false,
     "reason": "This is a static sovereign shelter bundle."
   },
@@ -45,13 +45,13 @@
     "protocol": "lanternline-link/v1",
     "exports": [
       {
-        "network": "koramangala_hall_shelter",
-        "front_man": "koramangala_hall_shelter_agent",
+        "network": "southgate_hall_shelter",
+        "front_man": "southgate_hall_shelter_agent",
         "aliases": [
-          "koramangala_hall_shelter",
-          "koramangala_hall_shelter_agent"
+          "southgate_hall_shelter",
+          "southgate_hall_shelter_agent"
         ],
-        "url": "koramangala_hall_shelter"
+        "url": "southgate_hall_shelter"
       }
     ],
     "imports": [],

@@ -1,13 +1,13 @@
-// Mounts the Open Agentic Web assistant on St. Jude School Gym Shelter.
+// Mounts the Open Agentic Web assistant on Harborview Civic Gymnasium.
 import { App } from "./script.js";
 
 export class AssistantMount {
-  static GREETING = "I can answer questions about St. Jude School Gym Shelter, run a zero-roster-leakage blind match using coarse descriptors, and place a 30-minute Desk B coordinator callback hold after you confirm.";
+  static GREETING = "I can answer questions about Harborview Civic Gymnasium, run a zero-roster-leakage blind match using coarse descriptors, and place a 30-minute Desk B coordinator callback hold after you confirm.";
 
   static DIALOGS = {
     place_callback_hold: {
       title: "Place a 30-minute coordinator callback hold?",
-      sentence: "St. Jude School Gym Shelter will hold Desk B verification for 30 minutes using the match token below. No child names are shared.",
+      sentence: "Harborview Civic Gymnasium will hold Desk B verification for 30 minutes using the match token below. No child names are shared.",
       confirm: "Place callback hold",
       decline: "Don't place hold",
     },
@@ -31,7 +31,7 @@ export class AssistantMount {
       if (status) {
         status.textContent = needsKey
           ? "Assistant needs your AI provider key. Add it in AI model settings below, or use the zero-key blind-match console above."
-          : "Assistant connected to St. Jude School Gym Shelter.";
+          : "Assistant connected to Harborview Civic Gymnasium.";
       }
       if (!needsKey) {
         AssistantMount.greet();

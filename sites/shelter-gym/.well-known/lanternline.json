@@ -2,13 +2,13 @@
   "protocol": "lanternline-link/v1",
   "exports": [
     {
-      "network": "st_jude_shelter",
-      "front_man": "st_jude_shelter_agent",
+      "network": "harborview_gym_shelter",
+      "front_man": "harborview_gym_shelter_agent",
       "aliases": [
-        "st_jude_shelter",
-        "st_jude_shelter_agent"
+        "harborview_gym_shelter",
+        "harborview_gym_shelter_agent"
       ],
-      "url": "st_jude_shelter"
+      "url": "harborview_gym_shelter"
     }
   ],
   "imports": [],

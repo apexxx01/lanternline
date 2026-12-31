@@ -20,8 +20,8 @@ if (!gymUrl || !triageUrl || !railUrl || !hallUrl) {
 const norm = (u) => u.replace(/\/+$/, "");
 const peers = [
   {
-    key: "st_jude_shelter",
-    toolName: "st_jude_shelter",
+    key: "harborview_gym_shelter",
+    toolName: "harborview_gym_shelter",
     shelterId: "st-jude-gym",
     label: "Harborview Civic Gymnasium",
     zoneHint: "Zone 4 North Harbor",
@@ -44,8 +44,8 @@ const peers = [
     base: norm(railUrl),
   },
   {
-    key: "koramangala_hall_shelter",
-    toolName: "koramangala_hall_shelter",
+    key: "southgate_hall_shelter",
+    toolName: "southgate_hall_shelter",
     shelterId: "community-hall",
     label: "Southgate Community Relief Hall",
     zoneHint: "Zone 5 South Ward",

@@ -3,11 +3,11 @@
   "networkName": "railway_relief_camp",
   "name": "Central Railway Relief Camp",
   "zone": "Railway Station — Platform 1 Hall",
-  "address": "Platform 1 Concourse, Central Railway Station, Bengaluru 560023",
+  "address": "Platform 1 Concourse, Central Railway Station, Port Meridian Coastal Zone",
   "coordinatorDesk": "Platform 1 Help Booth",
   "hotline": "+91-80-5550-0211 (Drill Line)",
   "capacityStatus": "Open — 15 transit evacuee minors sheltered (synthetic drill data)",
-  "shuttleNote": "Direct relief shuttle departs every 20 minutes to St. Jude School Gym Shelter.",
+  "shuttleNote": "Direct relief shuttle departs every 20 minutes to Harborview Civic Gymnasium.",
   "verificationRule": "In-person guardian ID + callback verification code at Platform 1 Help Booth.",
   "accentColor": "#3b82f6",
   "accentSoft": "rgba(59, 130, 246, 0.16)"

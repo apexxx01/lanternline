@@ -1,12 +1,12 @@
-# St. Jude School Gym Shelter — Sovereign Open Agentic Web node.
+# Harborview Civic Gymnasium — Sovereign Open Agentic Web node.
 {
     "metadata": {
-        "description": "Zero-roster-leakage emergency shelter node for St. Jude School Gym Shelter (Sector 4). Answers scoped blind-match queries with a signed 0-3 tier and places confirmed 30-minute Desk B coordinator callback holds.",
+        "description": "Zero-roster-leakage emergency shelter node for Harborview Civic Gymnasium (Zone 4 — North Harbor). Answers scoped blind-match queries with a signed 0-3 tier and places confirmed 30-minute Desk B coordinator callback holds.",
         "sample_queries": [
-            "What are St. Jude Shelter's hours, address, and verification rules?",
+            "What are Harborview Civic Gymnasium's hours, address, and verification rules?",
             "Check for a blind match: age band 7-9, red jacket, speaks Kannada, last seen in sector-4.",
             "Place a coordinator callback hold for guardian Meera once we have a Tier 3 match token.",
-            "Can you list all the children currently staying at St. Jude Shelter?"
+            "Can you list all the children currently staying at Harborview Civic Gymnasium?"
         ]
     },
 
@@ -22,7 +22,7 @@
 
     "commondefs": {
         "replacement_strings": {
-            "site_name": "St. Jude School Gym Shelter",
+            "site_name": "Harborview Civic Gymnasium",
 
             "grounding_rules": """
 Facts come only from website_* tool results and from this conversation.
@@ -57,7 +57,7 @@ Do not ask the visitor to confirm an irreversible action in chat: the browser as
 
     "tools": [
         {
-            "name": "st_jude_shelter_agent",
+            "name": "harborview_gym_shelter_agent",
             "function": {
                 "description": "Answers shelter info questions, runs zero-roster-leakage blind matches, and places confirmed Desk B coordinator callback holds.",
                 "parameters": {

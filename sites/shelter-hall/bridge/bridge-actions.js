@@ -1,4 +1,4 @@
-// Cross-origin Action Bridge actions shared by Koramangala Community Hall.
+// Cross-origin Action Bridge actions shared by Southgate Community Relief Hall.
 // Any authorized LanternLine Hub or peer site can run scoped blind-match reads
 // without ever receiving the shelter's private child roster.
 
@@ -18,7 +18,7 @@ class BridgeActions {
   static readStateAction() {
     return {
       name: "get_shelter_state",
-      description: "Read Koramangala Community Hall's public metadata, hours, anti-enumeration policy, and allowed descriptor vocabularies. Never returns any child roster.",
+      description: "Read Southgate Community Relief Hall's public metadata, hours, anti-enumeration policy, and allowed descriptor vocabularies. Never returns any child roster.",
       effect: "read",
       availability: "bridge",
       callerOrigins: BridgeActions.EVERY_SITE,
@@ -34,7 +34,7 @@ class BridgeActions {
   static blindMatchAction() {
     return {
       name: "check_blind_match",
-      description: "Run a zero-roster-leakage blind match on Koramangala Community Hall using at least two coarse non-PII descriptors (ageBand, clothingColor, language, lastSeenZone). Returns only a signed 0-3 confidence tier and a matchToken for Tier 2 or 3.",
+      description: "Run a zero-roster-leakage blind match on Southgate Community Relief Hall using at least two coarse non-PII descriptors (ageBand, clothingColor, language, lastSeenZone). Returns only a signed 0-3 confidence tier and a matchToken for Tier 2 or 3.",
       effect: "read",
       availability: "bridge",
       callerOrigins: BridgeActions.EVERY_SITE,

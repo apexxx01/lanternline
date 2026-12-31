@@ -1,4 +1,4 @@
-// Sovereign Shelter Coordinator Console for St. Jude School Gym Shelter.
+// Sovereign Shelter Coordinator Console for Harborview Civic Gymnasium.
 // Exports App.page as single source of truth shared by UI and site-actions.js.
 
 import { ShelterData } from "./shelter-data.js";

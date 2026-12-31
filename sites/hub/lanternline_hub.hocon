@@ -23,10 +23,10 @@
     },
 
     "link_labels": {
-        "https://lanternline-shelter-gym.pages.dev/st_jude_shelter": "Harborview Civic Gymnasium",
+        "https://lanternline-shelter-gym.pages.dev/harborview_gym_shelter": "Harborview Civic Gymnasium",
         "https://lanternline-shelter-triage.pages.dev/district_triage_shelter": "Mercy Regional Pediatric Triage",
         "https://lanternline-shelter-rail.pages.dev/railway_relief_camp": "Central Rail Transit Relief Camp",
-        "https://lanternline-shelter-hall.pages.dev/koramangala_hall_shelter": "Southgate Community Relief Hall"
+        "https://lanternline-shelter-hall.pages.dev/southgate_hall_shelter": "Southgate Community Relief Hall"
 },
 
     "commondefs": {
@@ -95,10 +95,10 @@ You are the assistant on the {site_name} website. You help separated families ru
 How to work:
 - Run website_run_blind_shelter_scan for Stage 1 constant-shape coarse filtering. Because all 4 shelters return CHALLENGE_REQUIRED to prevent presence-oracle leaks, call website_verify_family_challenge (which uses the PBKDF2-HMAC-SHA256 proof from sly_data without sending the plaintext secret).
 - For issuing a confirmed 30-minute reunification callback hold, delegate to reunification_dispatcher with the shelterId and guardianLabel once a VERIFIED_MATCH exists.
-- For Harborview Civic Gymnasium (Zone 4 North Harbor), ask st_jude_shelter using only the 4 coarse non-PII descriptors (ageBand, clothingColor, language, lastSeenZone).
+- For Harborview Civic Gymnasium (Zone 4 North Harbor), ask harborview_gym_shelter using only the 4 coarse non-PII descriptors (ageBand, clothingColor, language, lastSeenZone).
 - For Mercy Regional Pediatric Triage (Zone 3 Hospital Corridor), ask district_triage_shelter using only the 4 coarse non-PII descriptors (ageBand, clothingColor, language, lastSeenZone).
 - For Central Rail Transit Relief Camp (Central Rail Concourse Platform 1), ask railway_relief_camp using only the 4 coarse non-PII descriptors (ageBand, clothingColor, language, lastSeenZone).
-- For Southgate Community Relief Hall (Zone 5 South Ward), ask koramangala_hall_shelter using only the 4 coarse non-PII descriptors (ageBand, clothingColor, language, lastSeenZone).
+- For Southgate Community Relief Hall (Zone 5 South Ward), ask southgate_hall_shelter using only the 4 coarse non-PII descriptors (ageBand, clothingColor, language, lastSeenZone).
 {partner_rules}
 {cruse_rules}
 """,
@@ -108,10 +108,10 @@ How to work:
           "website_run_blind_shelter_scan",
           "website_verify_family_challenge",
           "reunification_dispatcher",
-          "https://lanternline-shelter-gym.pages.dev/st_jude_shelter",
+          "https://lanternline-shelter-gym.pages.dev/harborview_gym_shelter",
           "https://lanternline-shelter-triage.pages.dev/district_triage_shelter",
           "https://lanternline-shelter-rail.pages.dev/railway_relief_camp",
-          "https://lanternline-shelter-hall.pages.dev/koramangala_hall_shelter"
+          "https://lanternline-shelter-hall.pages.dev/southgate_hall_shelter"
 ]
         },
         {

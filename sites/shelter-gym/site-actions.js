@@ -1,4 +1,4 @@
-// Registers St. Jude School Gym Shelter actions with the Open Agentic Web runtime.
+// Registers Harborview Civic Gymnasium actions with the Open Agentic Web runtime.
 import { App } from "./script.js";
 import { ShelterData } from "./shelter-data.js";
 
@@ -12,7 +12,7 @@ class SiteActions {
   static readStateAction() {
     return {
       name: "get_shelter_state",
-      description: "Read St. Jude School Gym Shelter's public metadata, anti-enumeration policy, allowed descriptor values, current version, and recent non-PII audit summary. Never returns any child roster. Call it before answering about shelter rules, hours, or capacity, and again in the same turn before requesting a callback hold.",
+      description: "Read Harborview Civic Gymnasium's public metadata, anti-enumeration policy, allowed descriptor values, current version, and recent non-PII audit summary. Never returns any child roster. Call it before answering about shelter rules, hours, or capacity, and again in the same turn before requesting a callback hold.",
       effect: "read",
       inputSchema: {
         type: "object",
@@ -26,7 +26,7 @@ class SiteActions {
   static blindMatchAction() {
     return {
       name: "check_blind_match",
-      description: "Run a zero-roster-leakage blind match against St. Jude Shelter's private local intake list using at least two coarse non-PII descriptors (ageBand, clothingColor, language, lastSeenZone). Returns only a signed 0-3 confidence tier and, for Tier 2 or 3, a matchToken. Never returns child names or lists. Broad or wildcard queries are rejected by the anti-enumeration guard.",
+      description: "Run a zero-roster-leakage blind match against Harborview Civic Gymnasium's private local intake list using at least two coarse non-PII descriptors (ageBand, clothingColor, language, lastSeenZone). Returns only a signed 0-3 confidence tier and, for Tier 2 or 3, a matchToken. Never returns child names or lists. Broad or wildcard queries are rejected by the anti-enumeration guard.",
       effect: "read",
       inputSchema: {
         type: "object",

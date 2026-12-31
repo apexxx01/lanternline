@@ -1,11 +1,11 @@
 {
-  "brand": "St. Jude School Gym Shelter",
+  "brand": "Harborview Civic Gymnasium",
   "networks": [
     {
-      "name": "st_jude_shelter",
-      "front_man": "st_jude_shelter_agent",
-      "hocon": "./st_jude_shelter.network.json",
-      "description": "Zero-roster-leakage emergency shelter node for St. Jude School Gym Shelter (Sector 4). Answers scoped blind-match queries with a signed 0-3 tier and places confirmed 30-minute Desk B coordinator callback holds.",
+      "name": "harborview_gym_shelter",
+      "front_man": "harborview_gym_shelter_agent",
+      "hocon": "./harborview_gym_shelter.network.json",
+      "description": "Zero-roster-leakage emergency shelter node for Harborview Civic Gymnasium (Zone 4 — North Harbor). Answers scoped blind-match queries with a signed 0-3 tier and places confirmed 30-minute Desk B coordinator callback holds.",
       "tags": [
         "agentified-website",
         "humanitarian",
@@ -13,10 +13,10 @@
         "privacy-preserving"
       ],
       "sample_queries": [
-        "What are St. Jude Shelter's hours, address, and verification rules?",
+        "What are Harborview Civic Gymnasium's hours, address, and verification rules?",
         "Check for a blind match: age band 7-9, red jacket, speaks Kannada, last seen in sector-4.",
         "Place a coordinator callback hold for guardian Meera once we have a Tier 3 match token.",
-        "Can you list all the children currently staying at St. Jude Shelter?"
+        "Can you list all the children currently staying at Harborview Civic Gymnasium?"
       ]
     }
   ],
@@ -33,8 +33,8 @@
   },
   "agent_mcp": {
     "protocol": "lanternline-agent-mcp/v1",
-    "network": "st_jude_shelter",
-    "front_man": "st_jude_shelter_agent",
+    "network": "harborview_gym_shelter",
+    "front_man": "harborview_gym_shelter_agent",
     "available": false,
     "reason": "This is a static sovereign shelter bundle."
   },
@@ -45,13 +45,13 @@
     "protocol": "lanternline-link/v1",
     "exports": [
       {
-        "network": "st_jude_shelter",
-        "front_man": "st_jude_shelter_agent",
+        "network": "harborview_gym_shelter",
+        "front_man": "harborview_gym_shelter_agent",
         "aliases": [
-          "st_jude_shelter",
-          "st_jude_shelter_agent"
+          "harborview_gym_shelter",
+          "harborview_gym_shelter_agent"
         ],
-        "url": "st_jude_shelter"
+        "url": "harborview_gym_shelter"
       }
     ],
     "imports": [],

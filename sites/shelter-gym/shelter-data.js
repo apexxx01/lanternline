@@ -1,4 +1,4 @@
-// Synthetic disaster-drill roster for St. Jude School Gym Shelter.
+// Synthetic disaster-drill roster for Harborview Civic Gymnasium.
 // Private intake records stay strictly inside this origin's local matcher and are
 // NEVER returned as a list to any caller or LLM.
 

@@ -20,10 +20,10 @@ import { HubCore } from "../sites/hub/engine/hub-core.js";
 const repoRoot = path.resolve(import.meta.dirname, "..");
 
 const ALL_SHELTERS = [
-  { dir: "sites/shelter-gym", data: GymData, Engine: GymEngine, expectedMinTier: 3, expectedMaxTier: 3, net: "st_jude_shelter" },
+  { dir: "sites/shelter-gym", data: GymData, Engine: GymEngine, expectedMinTier: 3, expectedMaxTier: 3, net: "harborview_gym_shelter" },
   { dir: "sites/shelter-triage", data: TriageData, Engine: TriageEngine, expectedMinTier: 0, expectedMaxTier: 1, net: "district_triage_shelter" },
   { dir: "sites/shelter-rail", data: RailData, Engine: RailEngine, expectedMinTier: 0, expectedMaxTier: 1, net: "railway_relief_camp" },
-  { dir: "sites/shelter-hall", data: HallData, Engine: HallEngine, expectedMinTier: 0, expectedMaxTier: 1, net: "koramangala_hall_shelter" },
+  { dir: "sites/shelter-hall", data: HallData, Engine: HallEngine, expectedMinTier: 0, expectedMaxTier: 1, net: "southgate_hall_shelter" },
 ];
 
 for (const s of ALL_SHELTERS) {
