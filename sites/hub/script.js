@@ -6,6 +6,7 @@ class HubPage {
     this.core = new HubCore();
     this.selectedShelterId = null;
     this.generatedKitBundle = null;
+    this.lastEscalation = null;
     this.bindUI();
     this.render();
   }
@@ -16,6 +17,7 @@ class HubPage {
 
   saveSearchProfile(args) {
     this.clearRefusal();
+    this.lastEscalation = null;
     const res = this.core.saveSearchProfile(args || {});
     this.render();
     return res;
@@ -23,6 +25,7 @@ class HubPage {
 
   async runBlindShelterScan(args) {
     this.clearRefusal();
+    this.lastEscalation = null;
     const ids = args && Array.isArray(args.shelterIds) ? args.shelterIds : null;
     const res = await this.core.runBlindShelterScan(ids);
     this.render();
@@ -33,8 +36,27 @@ class HubPage {
     this.clearRefusal();
     const res = await this.core.verifyFamilyChallenge(shelterId, secretOverride);
     if (!res.ok) {
+      this.lastEscalation = res.humanDeskEscalation || null;
       const refEl = document.querySelector("#hub-refusal");
       if (refEl) refEl.textContent = res.reason;
+    } else {
+      this.lastEscalation = null;
+    }
+    this.render();
+    return res;
+  }
+
+  async verifyAllPendingChallenges(secretOverride = null) {
+    this.clearRefusal();
+    const res = await this.core.verifyAllPendingChallenges(secretOverride);
+    if (!res.ok) {
+      this.lastEscalation = res.humanDeskEscalation || null;
+      const refEl = document.querySelector("#hub-refusal");
+      if (refEl) {
+        refEl.textContent = "No verified family-secret match across the 4 shelters. Use the Human-Desk Escalation guidance below if you are unsure of the spelling or nickname.";
+      }
+    } else {
+      this.lastEscalation = null;
     }
     this.render();
     return res;
@@ -78,8 +100,8 @@ class HubPage {
     const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "custom_shelter";
 
     const bundle = {
-      generatedBy: "LanternLine Shelter Kit (MIT)",
-      privacyGuarantee: "Zero child names exported; local CSV parsed strictly inside browser.",
+      generatedBy: "LanternLine Shelter Kit (MIT · Zero-CLI Browser Intake Exporter)",
+      privacyGuarantee: "Zero child names exported; local CSV parsed strictly inside browser for offline-to-edge sync.",
       recordsIndexedLocally: rowCount,
       agentManifest: {
         brand: name,
@@ -87,7 +109,7 @@ class HubPage {
         llm_router: { base_url: "https://api.otari.ai/api/v1", mock: false, byok_router: "https://api.otari.ai/api/v1" },
         actions: { version: 1, module: "./site-actions.js", bridge: "./bridge/action-bridge.html", agentTools: ["get_shelter_state", "check_blind_match", "place_callback_hold"] },
       },
-      antiEnumerationPolicy: { maxQueriesPerMinute: 6, minSpecificAttributes: 2, rosterDumpAllowed: false },
+      antiEnumerationPolicy: { maxQueriesPerMinute: 6, minSpecificAttributes: 2, rosterDumpAllowed: false, pbkdf2Iterations: HubCore.PBKDF2_ITERATIONS },
       zone,
     };
 
@@ -137,19 +159,33 @@ class HubPage {
         await this.runBlindShelterScan({});
       }
       const res = await this.verifyFamilyChallenge("st-jude-gym", "wrong-stranger-guess");
-      this.setAuditOutput(`BLOCKED ABUSIVE REQUESTER (${res.code}): ${res.reason}`);
+      this.setAuditOutput(`BLOCKED UNAUTHORIZED CALLER (${res.code}): ${res.reason}`);
     });
 
     document.querySelector("#verify-jws-btn")?.addEventListener("click", async () => {
       const cb = this.getState().latestCallback;
       if (!cb) {
-        this.setAuditOutput("Issue a confirmed callback pass first (Steps 1 → 2 → 3), then verify its ES256 JWS.");
+        this.setAuditOutput("Issue a confirmed callback pass first (Steps 1 → 2 → 3), then verify its shelter-signed ES256 JWS.");
         return;
       }
-      const check = await HubCore.verifyJws(cb.jws, cb.publicJwk);
+      let verifyJwk = cb.publicJwk;
+      let jwksSource = "response publicJwk";
+      if (cb.jwksUrl && typeof fetch === "function" && window.location?.protocol === "https:") {
+        try {
+          const jwksRes = await fetch(cb.jwksUrl);
+          if (jwksRes.ok) {
+            const jwks = await jwksRes.json();
+            if (jwks.keys && jwks.keys[0]) {
+              verifyJwk = jwks.keys[0];
+              jwksSource = cb.jwksUrl;
+            }
+          }
+        } catch {}
+      }
+      const check = await HubCore.verifyJws(cb.jws, verifyJwk);
       this.setAuditOutput(
         check.valid
-          ? `ES256 JWS VALID ✓ — Verified callbackCode ${check.payload.callbackCode} for ${check.payload.shelterName} using exported P-256 public JWK.`
+          ? `SERVER-SIGNED ES256 JWS VALID ✓ — Verified ${check.payload.callbackCode} (${check.payload.shelterName}) against ${jwksSource} (${cb.keyMode || "edge-key"}).`
           : `ES256 JWS INVALID ✗ — ${check.reason || "Signature mismatch"}`,
       );
     });
@@ -166,7 +202,7 @@ class HubPage {
       const check = await HubCore.verifyJws(tamperedJws, cb.publicJwk);
       this.setAuditOutput(
         !check.valid
-          ? `1-BYTE TAMPER DETECTED ✓ — WebCrypto ECDSA P-256 rejected the modified JWS payload immediately.`
+          ? `1-BYTE TAMPER DETECTED ✓ — WebCrypto ECDSA P-256 rejected the modified JWS payload against shelter public key.`
           : `ERROR: Tampered JWS unexpectedly verified.`,
       );
     });
@@ -222,9 +258,7 @@ class HubPage {
         ? "#10b981"
         : st === "CHALLENGE_REQUIRED"
           ? "#f59e0b"
-          : st === "LOW_OVERLAP"
-            ? "#64748b"
-            : "#94a3b8";
+          : "#64748b";
 
       const g = document.createElementNS(ns, "g");
       g.setAttribute("class", "map-pin");
@@ -233,7 +267,7 @@ class HubPage {
         this.render();
       });
 
-      if (st === "VERIFIED_MATCH" || st === "CHALLENGE_REQUIRED") {
+      if (st === "VERIFIED_MATCH") {
         const ring = document.createElementNS(ns, "circle");
         ring.setAttribute("cx", cx);
         ring.setAttribute("cy", cy);
@@ -264,7 +298,7 @@ class HubPage {
       sub.setAttribute("x", cx + 15);
       sub.setAttribute("y", cy + 12);
       sub.setAttribute("class", "pin-sub");
-      sub.textContent = st === "IDLE" ? `Ready · ${s.distanceKm} km` : `${st.replace("_", " ")} · ${s.distanceKm} km`;
+      sub.textContent = st === "IDLE" ? `Ready · ${s.distanceKm} km` : `${st.replace(/_/g, " ")} · ${s.distanceKm} km`;
       g.appendChild(sub);
 
       layer.appendChild(g);
@@ -274,21 +308,21 @@ class HubPage {
   renderChallengePanel(state) {
     const panel = document.querySelector("#challenge-panel");
     if (!panel) return;
-    const pending = state.shelters.find((s) => s.lastResult && s.lastResult.status === "CHALLENGE_REQUIRED");
+    const pendingList = state.shelters.filter((s) => s.lastResult && s.lastResult.status === "CHALLENGE_REQUIRED");
     const verified = state.shelters.find((s) => s.lastResult && s.lastResult.status === "VERIFIED_MATCH");
 
     if (verified) {
       panel.innerHTML = `
-        <div class="badge badge-tier-3">STAGE 2 VERIFIED · FAMILY PROOF MATCHED</div>
-        <p><strong>${verified.name}</strong> verified your salted family-secret proof without seeing the plaintext secret.</p>
-        <p class="mono">Match Token: ${verified.lastResult.matchToken}</p>
+        <div class="badge badge-tier-3">STAGE 2 VERIFIED · SHELTER EDGE SIGNED MATCH</div>
+        <p><strong>${verified.name}</strong> verified your salted PBKDF2-HMAC-SHA256 (210,000 iterations) proof server-side without ever seeing your plaintext family nickname.</p>
+        <p class="mono">Match Token: ${verified.lastResult.matchToken} · Transport: ${verified.lastResult.transport}</p>
         <div class="form-actions">
           <button type="button" id="inline-confirm-hold-btn" class="btn-ok">Step 3: Confirm 30-Min Coordinator Hold</button>
         </div>
       `;
       document.querySelector("#inline-confirm-hold-btn")?.addEventListener("click", async () => {
         const ok = window.confirm(
-          `Confirm ECDSA-signed 30-minute hold at ${verified.name} (${verified.coordinatorDesk})?\nMatch Token: ${verified.lastResult.matchToken}\nPhysical government ID will be verified in person at Desk before release.`
+          `Confirm shelter-signed 30-minute hold at ${verified.name} (${verified.coordinatorDesk})?\nMatch Token: ${verified.lastResult.matchToken}\nPhysical government ID + child confirmation required in person at Desk (protects against known-secret insiders).`
         );
         if (!ok) return;
         await this.issueCallbackToken({
@@ -300,21 +334,35 @@ class HubPage {
       return;
     }
 
-    if (pending) {
+    if (pendingList.length) {
       panel.innerHTML = `
-        <div class="badge badge-tier-2">STAGE 2 · PRIVATE FAMILY CHALLENGE REQUIRED</div>
-        <p><strong>${pending.name}</strong> issued a salted challenge (<code>${pending.lastResult.challengeNonce}</code>). Presence is NOT confirmed until your browser proves the private family nickname from <code>sly_data</code>.</p>
+        <div class="badge badge-tier-2">STAGE 2 · CONSTANT-SHAPE CHALLENGES ISSUED (0 BITS LEAKED)</div>
+        <p>All <strong>${pendingList.length} shelters</strong> returned indistinguishable challenge nonces so Stage 1 never reveals which shelter holds a child. Click below to prove your private family nickname via typo-tolerant PBKDF2-HMAC-SHA256 (210,000 iterations).</p>
         <div class="form-actions">
-          <button type="button" id="inline-verify-challenge-btn" class="btn-primary">Answer Challenge from Local sly_data (SHA-256)</button>
+          <button type="button" id="inline-verify-challenge-btn" class="btn-primary">Verify Private Family Nickname Across Shelters (PBKDF2)</button>
         </div>
       `;
       document.querySelector("#inline-verify-challenge-btn")?.addEventListener("click", async () => {
-        await this.verifyFamilyChallenge(pending.shelterId);
+        const btn = document.querySelector("#inline-verify-challenge-btn");
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "Computing PBKDF2 (210,000 iters) & verifying…";
+        }
+        await this.verifyAllPendingChallenges();
       });
       return;
     }
 
-    panel.innerHTML = `<p class="muted">Run Step 1 first. If a shelter finds a candidate, it issues a salted family-secret challenge instead of confirming presence to strangers.</p>`;
+    if (this.lastEscalation) {
+      panel.innerHTML = `
+        <div class="badge badge-tier-2">HUMAN-DESK VERIFICATION ESCALATION</div>
+        <p>No automatic family-secret match was confirmed. If stress or transliteration caused a mismatch, visit <strong>${this.lastEscalation.shelterName} — ${this.lastEscalation.desk}</strong>.</p>
+        <p class="muted">${this.lastEscalation.guidance}</p>
+      `;
+      return;
+    }
+
+    panel.innerHTML = `<p class="muted">Run Step 1 first. All 4 shelters issue constant-shape challenge nonces so no location is leaked until Stage 2 PBKDF2 verification.</p>`;
   }
 
   render() {
@@ -343,8 +391,8 @@ class HubPage {
             : r.status === "VERIFIED_MATCH"
               ? `<span class="badge badge-tier-3">Verified Match</span>`
               : r.status === "CHALLENGE_REQUIRED"
-                ? `<span class="badge badge-tier-2">Challenge Required</span>`
-                : `<span class="badge badge-tier-0">${r.status.replace("_", " ")}</span>`;
+                ? `<span class="badge badge-tier-2">Challenge Issued</span>`
+                : `<span class="badge badge-tier-0">${r.status.replace(/_/g, " ")}</span>`;
           const hitClass = r && r.status === "VERIFIED_MATCH" ? "shelter-hit" : "";
           const selClass = this.selectedShelterId === s.shelterId ? "shelter-selected" : "";
           return `
@@ -355,7 +403,7 @@ class HubPage {
               </div>
               <p class="muted">${s.zone} · ${s.distanceKm} km · ${s.coordinatorDesk}</p>
               ${r
-                ? `<p class="mono">${r.matchToken ? `Token: ${r.matchToken}` : r.challengeNonce ? `Nonce: ${r.challengeNonce}` : "No candidate"} · Roster Exposed: false</p>`
+                ? `<p class="mono">${r.matchToken ? `Token: ${r.matchToken}` : r.challengeNonce ? `Nonce: ${r.challengeNonce}` : "No verified match"} · Roster Exposed: false</p>`
                 : `<p class="muted">${s.status}</p>`}
             </article>
           `;
@@ -368,10 +416,10 @@ class HubPage {
       vaultBox.innerHTML = `
         <div><strong>Sealed in Browser <code>sly_data</code> (0 direct PII bytes sent):</strong></div>
         <div class="mono">child_full_name: ${vault.child_full_name}</div>
-        <div class="mono">family_secret: ${vault.family_secret} (only SHA-256(nonce:secret) sent)</div>
+        <div class="mono">family_secret: ${vault.family_secret} (only PBKDF2-HMAC-SHA256 210k proof sent; phonetic typo-tolerant)</div>
         <div class="mono">distinguishing_mark: ${vault.distinguishing_mark}</div>
         <div class="mono">guardian_phone: ${vault.guardian_phone}</div>
-        <div class="mono" style="margin-top:0.35rem;color:var(--amber);">Coarse bucket fields sent: ageBand, clothingColor, language, lastSeenZone</div>
+        <div class="mono" style="margin-top:0.35rem;color:var(--amber);">Coarse bucket fields sent: ageBand, clothingColor, language, lastSeenZone (constant-shape decoy nonces prevent Stage-1 presence oracle)</div>
       `;
     }
 
@@ -397,13 +445,14 @@ class HubPage {
       const cb = state.latestCallback;
       cbBox.innerHTML = cb
         ? `
-          <div class="badge badge-tier-3">ECDSA P-256 SIGNED PASS: ${cb.callbackCode}</div>
+          <div class="badge badge-tier-3">SHELTER-SIGNED ES256 PASS: ${cb.callbackCode}</div>
           <p><strong>${cb.shelterName}</strong> — ${cb.coordinatorDesk}</p>
           <p class="muted">${cb.inPersonRule}</p>
           <p class="mono">Match Token: ${cb.matchToken} · Expires: ${cb.expiresAt.slice(11, 19)} UTC</p>
+          <p class="mono">Issuer JWKS: ${cb.jwksUrl || "offline-fallback"} (${cb.keyMode || "edge-key"})</p>
           <p class="mono">JWS (ES256): ${cb.jws.slice(0, 44)}…</p>
         `
-        : `<p class="muted">Complete the private family challenge to unlock your confirmed 30-minute coordinator hold and Desk ID instructions.</p>`;
+        : `<p class="muted">Complete the private family challenge to unlock your shelter-signed 30-minute coordinator hold and Desk ID instructions.</p>`;
     }
   }
 }

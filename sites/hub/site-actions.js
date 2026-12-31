@@ -14,7 +14,7 @@ class SiteActions {
   static readStateAction() {
     return {
       name: "get_hub_state",
-      description: "Read the current LanternLine disaster scenario, four sovereign shelter nodes, coarse search draft, privacy vault seal status (never raw direct PII or family secret), current state version, and any confirmed ECDSA callback receipt. Call this before answering about shelters or scan results, and again in the same turn before issuing a reunification callback hold.",
+      description: "Read the current LanternLine disaster scenario, four sovereign shelter nodes, coarse search draft, privacy vault seal status (never raw direct PII or family secret), current state version, and any shelter-signed ECDSA callback receipt. Call this before answering about shelters or scan results, and again in the same turn before issuing a reunification callback hold.",
       effect: "read",
       inputSchema: {
         type: "object",
@@ -28,7 +28,7 @@ class SiteActions {
   static saveProfileAction() {
     return {
       name: "save_search_profile",
-      description: "Update the four coarse non-identifying descriptors (ageBand, clothingColor, language, lastSeenZone) and guardianLabel used for Stage 1 blind shelter filtering. Call only when the visitor asks to update search criteria. Direct PII (child_full_name, distinguishing_mark, guardian_phone, family_secret) stays sealed in local sly_data.",
+      description: "Update the four coarse non-identifying descriptors (ageBand, clothingColor, language, lastSeenZone) and guardianLabel used for Stage 1 constant-shape shelter filtering. Call only when the visitor asks to update search criteria. Direct PII (child_full_name, distinguishing_mark, guardian_phone, family_secret) stays sealed in local sly_data.",
       effect: "write",
       slyData: {
         writes: ["child_full_name", "distinguishing_mark", "guardian_phone", "family_secret"],
@@ -51,7 +51,7 @@ class SiteActions {
   static scanSheltersAction() {
     return {
       name: "run_blind_shelter_scan",
-      description: "Run Stage 1 coarse blind filter across the four sovereign shelter nodes (or a subset of shelterIds) sending only the 4 coarse bucket fields (ageBand, clothingColor, language, lastSeenZone). Shelters with a candidate return CHALLENGE_REQUIRED with a salted nonce instead of confirming presence outright.",
+      description: "Run Stage 1 constant-shape blind filter across the four sovereign shelter nodes (or a subset of shelterIds) sending only the 4 coarse bucket fields (ageBand, clothingColor, language, lastSeenZone). All shelters return indistinguishable CHALLENGE_REQUIRED nonces (decoy nonces for non-matches) so 0 bits of shelter presence leak in Stage 1.",
       effect: "read",
       inputSchema: {
         type: "object",
@@ -76,7 +76,7 @@ class SiteActions {
   static verifyChallengeAction() {
     return {
       name: "verify_family_challenge",
-      description: "Run Stage 2 Salted Family-Secret Challenge-Response for a shelter that returned CHALLENGE_REQUIRED. Reads the private family_secret strictly from browser sly_data and sends only SHA-256(nonce:secret) to prove family identity without leaking plaintext secrets. Unlocks a matchToken only on exact proof match.",
+      description: "Run Stage 2 Phonetic Typo-Tolerant PBKDF2-HMAC-SHA256 (210,000 iterations) Salted Challenge-Response for a shelter that issued a Stage-1 nonce. Reads private family_secret strictly from browser sly_data, never sends plaintext, and returns a shelter-signed ES256 matchToken only on server-side proof match (with Human-Desk Verification Escalation on mismatch).",
       effect: "read",
       slyData: {
         reads: ["family_secret"],
@@ -89,7 +89,7 @@ class SiteActions {
           shelterId: {
             type: "string",
             enum: HubCore.SHELTERS.map((s) => s.shelterId),
-            description: "Shelter ID that issued a pending CHALLENGE_REQUIRED nonce.",
+            description: "Shelter ID that issued a pending Stage-1 challenge nonce.",
           },
         },
       },
@@ -100,7 +100,7 @@ class SiteActions {
   static issueCallbackAction() {
     return {
       name: "issue_reunification_callback",
-      description: "Stage 3: Issue a WebCrypto ECDSA P-256 (ES256) signed 30-minute coordinator callback hold at a shelter that passed Stage 2 VERIFIED_MATCH. In the same turn you call this, first call website_get_hub_state and pass its current version as expectedVersion. The browser asks the visitor to confirm before issuing the hold.",
+      description: "Stage 3: Issue a shelter-signed WebCrypto ECDSA P-256 (ES256) 30-minute coordinator callback hold verifiable against the shelter's /.well-known/jwks.json. In the same turn you call this, first call website_get_hub_state and pass its current version as expectedVersion. The browser asks the visitor to confirm before issuing the hold.",
       effect: "irreversible",
       slyData: {
         reads: ["guardian_phone"],

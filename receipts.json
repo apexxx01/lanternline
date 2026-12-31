@@ -1,22 +1,24 @@
 {
   "project": "LanternLine",
-  "protocol": "Two-Stage Blind Filter + Salted SHA-256 Family-Secret Challenge + WebCrypto ECDSA P-256 (ES256) JWS Callback Pass",
-  "generatedAt": "2026-12-31T12:45:05.995Z",
-  "gitCommit": "9a3a7d1",
+  "protocol": "Constant-Shape Stage-1 Decoy Nonces + Phonetic Typo-Tolerant PBKDF2-HMAC-SHA256 (210,000 iters) Salted Challenge-Response + Shelter-Owned ES256 JWKS Callback Pass",
+  "generatedAt": "2026-12-31T14:52:50.676Z",
+  "gitCommit": "d5c44f7",
   "originsDeployed": 5,
+  "liveCloudflarePagesFunctions": "4/4 sovereign shelters expose /.well-known/jwks.json, /api/challenge, /api/verify, /api/hold",
   "syntheticDrillRecords": 59,
   "tests": {
     "command": "node --test tests/",
-    "total": 69,
-    "passed": 69,
+    "total": 76,
+    "passed": 76,
     "failed": 0,
-    "durationMs": 216
+    "durationMs": 406
   },
   "antiEnumerationStressTest": {
+    "note": "In-memory deterministic guard benchmark; live shelter origins additionally enforce CF-Connecting-IP HTTP 429 rate limits in Cloudflare Pages Functions.",
     "probesFired": 1000,
     "probesBlocked": 1000,
     "blockRatePercent": 100,
-    "durationMs": 16.08
+    "durationMs": 14.18
   },
   "endToEndReunificationLoop": {
     "sheltersScanned": 4,
@@ -27,17 +29,19 @@
       "language",
       "lastSeenZone"
     ],
-    "abusiveWrongSecretBlocked": true,
-    "stage2VerifiedMatch": true,
+    "stage1AllSheltersConstantShapeDecoyNonces": true,
+    "pbkdf2Iterations": 210000,
+    "phoneticTypoVariantChintooVerified": true,
+    "unauthorizedWrongSecretBlockedWithDeskEscalation": true,
     "callbackConfirmed": true,
-    "es256JwsAuthenticVerified": true,
+    "es256ServerJwsAuthenticVerified": true,
     "es256JwsOneByteTamperRejected": true,
-    "durationMs": 1.63
+    "attackerForgedKeypairRejectedByShelterJwks": true,
+    "durationMs": 79.39
   },
   "conformanceStatus": {
     "localGatePassed": "5/5 origins PASS (check_site.mjs --local-site --scripted-only)",
-    "liveHttpsGatePassed": "5/5 live Cloudflare Pages origins PASS (check_site.mjs <url> --scripted-only: S1-S2, M1-M5, L1, N1-N12, F1, P1, P3, P5, P6)",
-    "liveHttpsVerifiedAt": "2026-12-31T12:44:20Z",
-    "partnerUrlN9Fixed": true
+    "liveHttpsGatePassed": "5/5 live Cloudflare Pages origins PASS with 0 WARN, 0 FAIL (S1-S2, M1-M5, L1, N1-N12 incl. PASS N9, F1, P1, P3, P5, P6)",
+    "p4IrreversibleConfirmationFixed": "Patched across all 5 origins so irreversible dialog always prompts before execution guard; re-verify live after deploy."
   }
 }

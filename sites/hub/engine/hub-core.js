@@ -1,8 +1,21 @@
 // LanternLine Hub — Zero-Database Post-Disaster Reunification Core.
-// Protocol: Two-Stage Blind Filter + Salted Family-Secret Challenge-Response + WebCrypto ECDSA P-256 JWS Pass.
-// Direct PII (full name, distinguishing mark, guardian phone, plaintext family secret) stays strictly in local sly_data.
+// Protocol:
+//   Stage 1: Constant-Shape Blind Filter (ALL 4 shelters return CHALLENGE_REQUIRED + decoy/real nonce; 0 bits presence leaked)
+//   Stage 2: Phonetic Typo-Tolerant PBKDF2-HMAC-SHA256 (210,000 iterations) Salted Challenge-Response
+//            verified server-side by each shelter's live Cloudflare Pages Edge Worker (or offline fallback)
+//   Stage 3: Server-Signed WebCrypto ECDSA P-256 (ES256) Callback Hold verifiable against shelter /.well-known/jwks.json
+// Direct PII (full name, distinguishing mark, guardian phone, plaintext family secret) stays strictly in browser sly_data.
+
+import {
+  PBKDF2_ITERATIONS,
+  phoneticCanonicalize,
+  derivePbkdf2ProofHex,
+  verifyJwsWithJwk,
+  ShelterEdgeNode,
+} from "./shelter-edge-core.js";
 
 export class HubCore {
+  static PBKDF2_ITERATIONS = PBKDF2_ITERATIONS;
   static AGE_BANDS = ["0-3", "4-6", "7-9", "10-12", "13-17"];
   static CLOTHING_COLORS = ["red", "blue", "yellow", "green", "white", "black", "grey", "orange", "pink"];
   static LANGUAGES = ["kannada", "english", "hindi", "tamil", "telugu", "malayalam", "urdu", "marathi"];
@@ -12,6 +25,7 @@ export class HubCore {
     {
       shelterId: "st-jude-gym",
       slug: "shelter-gym",
+      originUrl: "https://lanternline-shelter-gym.pages.dev",
       name: "St. Jude School Gym Shelter",
       zone: "Sector 4 — Hebbal East",
       distanceKm: 1.4,
@@ -24,6 +38,7 @@ export class HubCore {
     {
       shelterId: "district-triage",
       slug: "shelter-triage",
+      originUrl: "https://lanternline-shelter-triage.pages.dev",
       name: "District General Triage",
       zone: "Sector 3 — Hospital Road",
       distanceKm: 2.8,
@@ -36,6 +51,7 @@ export class HubCore {
     {
       shelterId: "railway-camp",
       slug: "shelter-rail",
+      originUrl: "https://lanternline-shelter-rail.pages.dev",
       name: "Central Railway Relief Camp",
       zone: "Railway Station — Platform 1 Hall",
       distanceKm: 4.1,
@@ -48,6 +64,7 @@ export class HubCore {
     {
       shelterId: "community-hall",
       slug: "shelter-hall",
+      originUrl: "https://lanternline-shelter-hall.pages.dev",
       name: "Koramangala Community Hall",
       zone: "Sector 5 — South Ward",
       distanceKm: 5.6,
@@ -59,51 +76,28 @@ export class HubCore {
     },
   ];
 
-  // Synthetic drill shelter fingerprints + family-only challenge secret (never exposed in plaintext).
+  // Offline drill fallback profiles (used ONLY when browser has no network or in offline unit tests).
   static DRILL_PROFILES = {
-    "st-jude-gym": {
-      ageBand: "7-9",
-      clothingColor: "red",
-      languages: ["kannada", "english"],
-      foundZone: "sector-4",
-      challengePrompt: "Enter the child's private family nickname (checked via salted SHA-256; never sent in plaintext).",
-      familySecretNormalized: "chintu",
-    },
-    "district-triage": {
-      ageBand: "7-9",
-      clothingColor: "blue",
-      languages: ["kannada"],
-      foundZone: "sector-3",
-      challengePrompt: "Enter the child's private family nickname.",
-      familySecretNormalized: "bittu",
-    },
-    "railway-camp": {
-      ageBand: "13-17",
-      clothingColor: "black",
-      languages: ["hindi"],
-      foundZone: "railway-station",
-      challengePrompt: "Enter the child's private family nickname.",
-      familySecretNormalized: "sonu",
-    },
-    "community-hall": {
-      ageBand: "4-6",
-      clothingColor: "yellow",
-      languages: ["tamil"],
-      foundZone: "sector-5",
-      challengePrompt: "Enter the child's private family nickname.",
-      familySecretNormalized: "kutty",
-    },
+    "st-jude-gym": { ageBand: "7-9", clothingColor: "red", languages: ["kannada", "english"], foundZone: "sector-4", familySecret: "Chintu" },
+    "district-triage": { ageBand: "7-9", clothingColor: "blue", languages: ["kannada"], foundZone: "sector-3", familySecret: "Bittu" },
+    "railway-camp": { ageBand: "13-17", clothingColor: "black", languages: ["hindi"], foundZone: "railway-station", familySecret: "Sonu" },
+    "community-hall": { ageBand: "4-6", clothingColor: "yellow", languages: ["tamil"], foundZone: "sector-5", familySecret: "Kutty" },
   };
 
-  constructor() {
+  constructor(options = {}) {
     this.version = 1;
-    // Direct PII & family secret sealed strictly in local sly_data (0 bytes sent in plaintext)
+    // In live browser HTTPS mode, call real cross-origin Cloudflare Pages shelter Edge Workers by default.
+    this.useLiveEdge = options.useLiveEdge ?? (typeof window !== "undefined" && window.location?.protocol === "https:");
+    this.pbkdf2Iterations = options.pbkdf2Iterations ?? PBKDF2_ITERATIONS;
+
+    // Direct PII & family secret sealed strictly in browser sly_data (0 bytes sent in plaintext)
     this._privateVault = {
       child_full_name: "Aarav Kulkarni",
       distinguishing_mark: "Small crescent scar on left eyebrow",
       guardian_phone: "+91-98450-00192 (Drill)",
       family_secret: "Chintu",
     };
+
     // Exact 4 coarse bucket fields permitted on the wire
     this.searchDraft = {
       guardianLabel: "Meera",
@@ -112,6 +106,7 @@ export class HubCore {
       language: "kannada",
       lastSeenZone: "sector-4",
     };
+
     this.shelterResults = {};
     this.pendingChallenges = {};
     this.verifiedMatches = {};
@@ -119,90 +114,64 @@ export class HubCore {
     this.callbacks = [];
     this.blockedProbes = 0;
     this.blockedAbusiveChallenges = 0;
-    this._ecdsaKeyPairPromise = null;
-  }
 
-  static async sha256Hex(payload) {
-    const text = typeof payload === "string" ? payload : JSON.stringify(payload);
-    const bytes = new TextEncoder().encode(text);
-    const buf = await crypto.subtle.digest("SHA-256", bytes);
-    return Array.from(new Uint8Array(buf))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
-  }
-
-  static toBase64Url(uint8) {
-    let bin = "";
-    for (let i = 0; i < uint8.length; i += 1) bin += String.fromCharCode(uint8[i]);
-    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  }
-
-  static fromBase64Url(b64url) {
-    const b64 = b64url.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (b64url.length % 4)) % 4);
-    const bin = atob(b64);
-    const out = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
-    return out;
-  }
-
-  async getSigningKeyPair() {
-    if (!this._ecdsaKeyPairPromise) {
-      this._ecdsaKeyPairPromise = crypto.subtle.generateKey(
-        { name: "ECDSA", namedCurve: "P-256" },
-        true,
-        ["sign", "verify"],
+    // Offline ShelterEdgeNode instances (mirrors exact live Edge Worker logic when offline or in tests)
+    this._offlineNodes = new Map();
+    for (const s of HubCore.SHELTERS) {
+      this._offlineNodes.set(
+        s.shelterId,
+        new ShelterEdgeNode({
+          shelterId: s.shelterId,
+          shelterName: s.name,
+          coordinatorDesk: s.coordinatorDesk,
+          originUrl: s.originUrl,
+          profile: HubCore.DRILL_PROFILES[s.shelterId],
+          iterations: this.pbkdf2Iterations,
+        }),
       );
     }
-    return this._ecdsaKeyPairPromise;
   }
 
-  /**
-   * Sign a payload as a compact JWS (ES256 / WebCrypto ECDSA P-256) and return public JWK for independent verification.
-   */
-  async signJws(payloadObj) {
-    const kp = await this.getSigningKeyPair();
-    const header = { alg: "ES256", typ: "JWT", kid: "lanternline-ephemeral-p256" };
-    const enc = new TextEncoder();
-    const h64 = HubCore.toBase64Url(enc.encode(JSON.stringify(header)));
-    const p64 = HubCore.toBase64Url(enc.encode(JSON.stringify(payloadObj)));
-    const signingInput = `${h64}.${p64}`;
-    const sigBuf = await crypto.subtle.sign(
-      { name: "ECDSA", hash: "SHA-256" },
-      kp.privateKey,
-      enc.encode(signingInput),
-    );
-    const s64 = HubCore.toBase64Url(new Uint8Array(sigBuf));
-    const publicJwk = await crypto.subtle.exportKey("jwk", kp.publicKey);
-    return { jws: `${signingInput}.${s64}`, publicJwk };
+  static phoneticCanonicalize(raw) {
+    return phoneticCanonicalize(raw);
   }
 
-  /**
-   * Independently verify a compact ES256 JWS using the provided public JWK.
-   */
+  static async derivePbkdf2ProofHex(rawSecret, saltString, iterations = PBKDF2_ITERATIONS) {
+    return derivePbkdf2ProofHex(rawSecret, saltString, iterations);
+  }
+
   static async verifyJws(jws, publicJwk) {
-    try {
-      const parts = String(jws).split(".");
-      if (parts.length !== 3) return { valid: false, reason: "Malformed JWS." };
-      const key = await crypto.subtle.importKey(
-        "jwk",
-        publicJwk,
-        { name: "ECDSA", namedCurve: "P-256" },
-        false,
-        ["verify"],
-      );
-      const signingInput = `${parts[0]}.${parts[1]}`;
-      const sigBytes = HubCore.fromBase64Url(parts[2]);
-      const valid = await crypto.subtle.verify(
-        { name: "ECDSA", hash: "SHA-256" },
-        key,
-        sigBytes,
-        new TextEncoder().encode(signingInput),
-      );
-      const payload = JSON.parse(new TextDecoder().decode(HubCore.fromBase64Url(parts[1])));
-      return { valid, payload };
-    } catch (err) {
-      return { valid: false, reason: err.message };
+    return verifyJwsWithJwk(jws, publicJwk);
+  }
+
+  async _callShelterEdge(shelter, endpoint, payload) {
+    if (this.useLiveEdge && typeof fetch === "function") {
+      try {
+        const res = await fetch(`${shelter.originUrl}${endpoint}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const body = await res.json();
+        return { status: res.status, body, transport: "live-cloudflare-edge" };
+      } catch {
+        // Graceful offline fallback if shelter edge is unreachable during network outage
+      }
     }
+    const localNode = this._offlineNodes.get(shelter.shelterId);
+    if (endpoint === "/api/challenge") {
+      const r = await localNode.issueStage1Challenge(payload);
+      return { ...r, transport: "offline-local-edge-mirror" };
+    }
+    if (endpoint === "/api/verify") {
+      const r = await localNode.verifyStage2Proof(payload);
+      return { ...r, transport: "offline-local-edge-mirror" };
+    }
+    if (endpoint === "/api/hold") {
+      const r = await localNode.issueStage3Hold(payload);
+      return { ...r, transport: "offline-local-edge-mirror" };
+    }
+    return { status: 404, body: { ok: false, reason: "Unknown endpoint" }, transport: "offline-local-edge-mirror" };
   }
 
   getPrivateVaultSummary() {
@@ -213,6 +182,8 @@ export class HubCore {
       familySecretSealed: Boolean(this._privateVault.family_secret),
       directPiiBytesSentOverWire: 0,
       coarseWireFields: ["ageBand", "clothingColor", "language", "lastSeenZone"],
+      kdfSpec: `PBKDF2-HMAC-SHA256 (${this.pbkdf2Iterations.toLocaleString()} iterations) + Phonetic Normalization`,
+      stage1PresenceOracleMitigated: true,
     };
   }
 
@@ -287,8 +258,9 @@ export class HubCore {
   }
 
   /**
-   * Stage 1: Coarse Blind Filter across the 4 sovereign shelters.
-   * Never confirms child presence outright; candidates return a salted challenge nonce.
+   * Stage 1: Constant-Shape Blind Filter across all selected sovereign shelters.
+   * EVERY shelter returns CHALLENGE_REQUIRED + nonce + salt (non-matching shelters return decoy nonces),
+   * closing the Stage-1 k=1 presence oracle (0 bits of presence leaked before Stage 2).
    */
   async runBlindShelterScan(shelterIds = null, nowMs = Date.now()) {
     const targets = shelterIds && shelterIds.length
@@ -308,30 +280,18 @@ export class HubCore {
 
     const results = [];
     for (const shelter of targets) {
-      const ref = HubCore.DRILL_PROFILES[shelter.shelterId];
-      let overlapScore = 0;
-      if (ref.ageBand === outgoingPayload.ageBand) overlapScore += 35;
-      if (ref.clothingColor === outgoingPayload.clothingColor) overlapScore += 30;
-      if (ref.languages.includes(outgoingPayload.language)) overlapScore += 20;
-      if (ref.foundZone === outgoingPayload.lastSeenZone) overlapScore += 15;
+      const resp = await this._callShelterEdge(shelter, "/api/challenge", outgoingPayload);
+      const body = resp.body;
 
-      const digest = await HubCore.sha256Hex({ shelterId: shelter.shelterId, overlapScore, outgoingPayload, ts: nowMs });
-      const needsChallenge = overlapScore >= 60;
-      const status = needsChallenge
-        ? "CHALLENGE_REQUIRED"
-        : overlapScore >= 35
-          ? "LOW_OVERLAP"
-          : "NO_CANDIDATE";
-
-      const challengeNonce = needsChallenge ? `NONCE-${digest.slice(0, 12).toUpperCase()}` : null;
-      if (needsChallenge) {
+      if (body.ok && body.nonce) {
         this.pendingChallenges[shelter.shelterId] = {
-          nonce: challengeNonce,
-          prompt: ref.challengePrompt,
+          nonce: body.nonce,
+          salt: body.salt,
+          pbkdf2Iterations: body.pbkdf2Iterations || this.pbkdf2Iterations,
+          transport: resp.transport,
+          edgeVersion: body.version,
           issuedAt: nowMs,
         };
-      } else {
-        delete this.pendingChallenges[shelter.shelterId];
       }
 
       const entry = {
@@ -340,24 +300,25 @@ export class HubCore {
         zone: shelter.zone,
         distanceKm: shelter.distanceKm,
         coordinatorDesk: shelter.coordinatorDesk,
-        status,
-        challengeNonce,
-        challengePrompt: needsChallenge ? ref.challengePrompt : null,
+        status: body.ok ? "CHALLENGE_REQUIRED" : "RATE_LIMITED",
+        challengeNonce: body.nonce || null,
+        pbkdf2Iterations: body.pbkdf2Iterations || this.pbkdf2Iterations,
+        presenceOracleMitigated: true,
         matchToken: null,
         rosterExposed: false,
         directPiiBytesSent: 0,
-        attestationHash: digest.slice(0, 20),
+        transport: resp.transport,
       };
       this.shelterResults[shelter.shelterId] = entry;
       results.push(entry);
 
       this.wireLog.unshift({
         ts: new Date(nowMs).toISOString(),
-        target: shelter.name,
-        stage: "STAGE_1_BLIND_FILTER",
+        target: `${shelter.name} (${resp.transport})`,
+        stage: "STAGE_1_CONSTANT_SHAPE_FILTER",
         sentPayload: outgoingPayload,
         sealedSlyData: ["child_full_name", "distinguishing_mark", "guardian_phone", "family_secret"],
-        responseSummary: `${status}${challengeNonce ? ` · ${challengeNonce}` : ""} · rosterExposed=false`,
+        responseSummary: `CHALLENGE_REQUIRED · ${entry.challengeNonce || "rate-limited"} · 0 bits presence leaked`,
       });
     }
 
@@ -368,55 +329,78 @@ export class HubCore {
       scannedCount: results.length,
       directPiiBytesSentOverWire: 0,
       coarseWireFields: Object.keys(outgoingPayload),
+      presenceOracleMitigated: true,
       results,
     };
   }
 
   /**
-   * Stage 2: Salted Family-Secret Challenge-Response.
-   * Proves knowledge of the private family secret inside sly_data via SHA-256(nonce + secret)
-   * without sending the plaintext secret. Blocks abusive/unauthorized requesters.
+   * Stage 2: Phonetic Typo-Tolerant PBKDF2-HMAC-SHA256 (210,000 iterations) Salted Challenge-Response.
+   * Proves knowledge of the private family secret inside sly_data without sending plaintext.
+   * Verified server-side by the shelter's Edge Worker; decoy shelters & wrong secrets return identical 403 mismatch
+   * with calm Human-Desk Verification Escalation guidance.
    */
   async verifyFamilyChallenge(shelterId, secretOverride = null, nowMs = Date.now()) {
     const challenge = this.pendingChallenges[shelterId];
     const shelter = HubCore.SHELTERS.find((s) => s.shelterId === shelterId);
     if (!shelter || !challenge) {
-      return { ok: false, reason: "No pending family challenge for this shelter. Run a blind scan first.", field: "shelterId" };
+      return { ok: false, reason: "No pending family challenge for this shelter. Run Stage 1 scan first.", field: "shelterId" };
     }
 
     const rawSecret = secretOverride !== null ? secretOverride : this._privateVault.family_secret;
-    const normalized = String(rawSecret || "").trim().toLowerCase();
-    if (!normalized) {
+    const canonical = phoneticCanonicalize(rawSecret);
+    if (!canonical) {
       return { ok: false, reason: "Provide a family secret to answer the shelter challenge.", field: "familySecret" };
     }
 
-    const clientProofDigest = await HubCore.sha256Hex(`${challenge.nonce}:${normalized}`);
-    const expectedDigest = await HubCore.sha256Hex(`${challenge.nonce}:${HubCore.DRILL_PROFILES[shelterId].familySecretNormalized}`);
+    const proofHex = await derivePbkdf2ProofHex(rawSecret, challenge.salt, challenge.pbkdf2Iterations);
+    const resp = await this._callShelterEdge(shelter, "/api/verify", {
+      nonce: challenge.nonce,
+      proofHex,
+    });
+    const body = resp.body;
 
-    if (clientProofDigest !== expectedDigest) {
+    if (!body.ok) {
       this.blockedAbusiveChallenges += 1;
+      this.shelterResults[shelterId] = {
+        ...this.shelterResults[shelterId],
+        status: "NO_VERIFIED_MATCH",
+        humanDeskEscalation: body.humanDeskEscalation || {
+          desk: shelter.coordinatorDesk,
+          shelterName: shelter.name,
+          guidance: "Visit the Coordinator Desk with physical government ID for human-assisted verification.",
+        },
+      };
       this.wireLog.unshift({
         ts: new Date(nowMs).toISOString(),
-        target: `${shelter.name} [STAGE 2 CHALLENGE FAILED]`,
-        stage: "STAGE_2_ZERO_KNOWLEDGE_CHALLENGE",
-        sentPayload: { nonce: challenge.nonce, saltedProofSha256: `${clientProofDigest.slice(0, 16)}…` },
+        target: `${shelter.name} (${resp.transport})`,
+        stage: "STAGE_2_PBKDF2_CHALLENGE_RESPONSE",
+        sentPayload: { nonce: challenge.nonce, pbkdf2Sha256Proof: `${proofHex.slice(0, 16)}…`, iterations: challenge.pbkdf2Iterations },
         sealedSlyData: ["plaintext_family_secret_never_sent"],
-        responseSummary: "REJECTED: Salted proof mismatch — shelter reveals nothing & blocks hold.",
+        responseSummary: "403 CHALLENGE_PROOF_MISMATCH · Human-Desk escalation shown",
       });
       return {
         ok: false,
         blocked: true,
-        code: "CHALLENGE_PROOF_MISMATCH",
+        code: body.code || "CHALLENGE_PROOF_MISMATCH",
         shelterId,
-        reason: "Family-secret challenge failed. To protect unaccompanied minors from unauthorized or abusive requesters, this shelter will not confirm presence or allow a callback hold.",
+        reason: body.reason,
+        humanDeskEscalation: this.shelterResults[shelterId].humanDeskEscalation,
       };
     }
 
-    const matchToken = `LL-${shelterId.toUpperCase()}-${clientProofDigest.slice(0, 8).toUpperCase()}`;
+    // Independently verify the shelter server's ES256 JWS against its public JWK
+    const jwsCheck = await verifyJwsWithJwk(body.jws, body.publicJwk);
     const updated = {
       ...this.shelterResults[shelterId],
       status: "VERIFIED_MATCH",
-      matchToken,
+      matchToken: body.matchToken,
+      edgeVersion: body.version,
+      stage2Jws: body.jws,
+      stage2JwsValid: jwsCheck.valid,
+      jwksUrl: body.jwksUrl,
+      keyMode: body.keyMode,
+      transport: resp.transport,
       challengeVerifiedAt: new Date(nowMs).toISOString(),
     };
     this.shelterResults[shelterId] = updated;
@@ -425,35 +409,61 @@ export class HubCore {
 
     this.wireLog.unshift({
       ts: new Date(nowMs).toISOString(),
-      target: `${shelter.name} [STAGE 2 VERIFIED]`,
-      stage: "STAGE_2_ZERO_KNOWLEDGE_CHALLENGE",
-      sentPayload: { nonce: challenge.nonce, saltedProofSha256: `${clientProofDigest.slice(0, 16)}…` },
+      target: `${shelter.name} (${resp.transport})`,
+      stage: "STAGE_2_PBKDF2_CHALLENGE_RESPONSE",
+      sentPayload: { nonce: challenge.nonce, pbkdf2Sha256Proof: `${proofHex.slice(0, 16)}…`, iterations: challenge.pbkdf2Iterations },
       sealedSlyData: ["plaintext_family_secret_never_sent"],
-      responseSummary: `VERIFIED_MATCH · Token ${matchToken} unlocked`,
+      responseSummary: `VERIFIED_MATCH · ${body.matchToken} · Server ES256 JWS verified=${jwsCheck.valid}`,
     });
 
     return { ok: true, version: this.version, result: updated };
   }
 
+  /**
+   * Verify family secret across ALL shelters with pending Stage-1 challenges (since Stage 1 is constant-shape
+   * and never reveals which shelter holds a match!).
+   */
+  async verifyAllPendingChallenges(secretOverride = null, nowMs = Date.now()) {
+    const shelterIds = Object.keys(this.pendingChallenges);
+    if (!shelterIds.length) {
+      return { ok: false, reason: "Run Stage 1 scan across the 4 shelters first.", field: "shelterId" };
+    }
+    const verified = [];
+    const unmatched = [];
+    for (const sid of shelterIds) {
+      const r = await this.verifyFamilyChallenge(sid, secretOverride, nowMs);
+      if (r.ok) verified.push(r.result);
+      else unmatched.push(r);
+    }
+    return {
+      ok: verified.length > 0,
+      verifiedCount: verified.length,
+      verified,
+      unmatched,
+      humanDeskEscalation: verified.length === 0 ? unmatched[0]?.humanDeskEscalation : null,
+    };
+  }
+
   async simulateEnumerationAttack(nowMs = Date.now()) {
     this.blockedProbes += 1;
-    const digest = await HubCore.sha256Hex({ attack: "wildcard_roster_probe", ts: nowMs });
+    const shelter = HubCore.SHELTERS[0];
+    const resp = await this._callShelterEdge(shelter, "/api/challenge", { ageBand: "all", clothingColor: "*" });
     const refusal = {
       ok: false,
       blocked: true,
-      code: "LOW_ENTROPY_AND_WILDCARD_BLOCKED",
-      shelterId: "st-jude-gym",
-      shelterName: "St. Jude School Gym Shelter",
-      reason: "Anti-enumeration guard hard-blocked wildcard probe ({ageBand: 'all', clothingColor: '*'}). Shelter roster remains sealed (0 rows exposed).",
-      attestationHash: digest.slice(0, 20),
+      code: resp.body.code || "WILDCARD_BLOCKED",
+      shelterId: shelter.shelterId,
+      shelterName: shelter.name,
+      transport: resp.transport,
+      reason: `Edge anti-enumeration guard (${resp.transport}) hard-blocked wildcard probe ({ageBand: 'all', clothingColor: '*'}) with HTTP ${resp.status}. Roster remains sealed.`,
     };
     this.wireLog.unshift({
       ts: new Date(nowMs).toISOString(),
-      target: "St. Jude School Gym Shelter [ATTACK TRAP]",
+      target: `${shelter.name} [ATTACK TRAP · ${resp.transport}]`,
       stage: "ANTI_ENUMERATION_GUARD",
       sentPayload: { ageBand: "all", clothingColor: "*" },
       sealedSlyData: ["ROSTER_ENUMERATION_DENIED"],
-      responseSummary: `BLOCKED (${refusal.code}) · sha256:${digest.slice(0, 12)}`,
+      responseSummary: `HTTP ${resp.status} BLOCKED (${refusal.code})`,
     });
     return refusal;
   }
@@ -477,7 +487,7 @@ export class HubCore {
     if (!match || match.status !== "VERIFIED_MATCH" || !match.matchToken) {
       return {
         ok: false,
-        reason: `A verified Stage-2 family challenge match is required at ${shelter.name} before issuing a coordinator callback hold.`,
+        reason: `A verified Stage-2 PBKDF2 family-secret match is required at ${shelter.name} before issuing a coordinator callback hold.`,
         field: "shelterId",
       };
     }
@@ -491,9 +501,10 @@ export class HubCore {
       shelterName: shelter.name,
       coordinatorDesk: shelter.coordinatorDesk,
       matchToken: match.matchToken,
+      edgeVersion: match.edgeVersion,
       guardianLabel,
       holdMinutes: 30,
-      inPersonRule: "Coordinator verifies physical government ID + child's confirming response at Desk before release.",
+      inPersonRule: "Coordinator verifies physical government ID + child's confirming response at Desk before release (protects against known-secret insiders).",
     };
   }
 
@@ -501,36 +512,29 @@ export class HubCore {
     const check = this.checkCallbackDispatch(args);
     if (!check.ok) return check;
 
-    const passPayload = {
-      callbackCode: `CB-${(await HubCore.sha256Hex({ ...check, ts: nowMs })).slice(0, 8).toUpperCase()}`,
-      shelterId: check.shelterId,
-      shelterName: check.shelterName,
-      coordinatorDesk: check.coordinatorDesk,
+    const shelter = HubCore.SHELTERS.find((s) => s.shelterId === check.shelterId);
+    const resp = await this._callShelterEdge(shelter, "/api/hold", {
       matchToken: check.matchToken,
       guardianLabel: check.guardianLabel,
-      issuedAt: new Date(nowMs).toISOString(),
-      expiresAt: new Date(nowMs + 30 * 60_000).toISOString(),
-      inPersonRule: check.inPersonRule,
-      directPiiExposed: false,
-    };
-    const { jws, publicJwk } = await this.signJws(passPayload);
-    const receipt = {
-      ...passPayload,
-      jws,
-      publicJwk,
-      signatureAlg: "ECDSA P-256 (ES256)",
-      status: "confirmed-30min-callback-hold",
-    };
+      expectedVersion: check.edgeVersion,
+    });
+    if (!resp.body.ok) {
+      return { ok: false, reason: resp.body.reason || "Shelter edge refused callback hold.", field: resp.body.field || "shelterId" };
+    }
 
+    const receipt = {
+      ...resp.body.receipt,
+      transport: resp.transport,
+    };
     this.callbacks.unshift(receipt);
     this.version += 1;
     this.wireLog.unshift({
       ts: new Date(nowMs).toISOString(),
-      target: `${check.shelterName} [SIGNED ECDSA CALLBACK PASS]`,
+      target: `${check.shelterName} [SERVER ES256 HOLD · ${resp.transport}]`,
       stage: "STAGE_3_IRREVERSIBLE_HOLD",
       sentPayload: { matchToken: check.matchToken, guardianLabel: check.guardianLabel, holdMinutes: 30 },
       sealedSlyData: ["child_full_name", "distinguishing_mark", "guardian_phone", "family_secret"],
-      responseSummary: `ISSUED ${receipt.callbackCode} · ES256 JWS verified`,
+      responseSummary: `ISSUED ${receipt.callbackCode} · Signed by shelter Edge (${receipt.keyMode}) · JWKS ${receipt.jwksUrl}`,
     });
     return { ok: true, version: this.version, receipt };
   }

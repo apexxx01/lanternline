@@ -72,9 +72,6 @@ export class AssistantMount {
     const own = items.length === 1 && items[0].origin === pageOrigin;
     if (own && Object.hasOwn(AssistantMount.DIALOGS, items[0].action)) {
       const content = AssistantMount.dialogContent(items[0]);
-      if (content.refusal) {
-        throw new Error(content.refusal);
-      }
       confirmed = await new Promise(AssistantMount.openDialog.bind(null, content));
     } else {
       confirmed = await AssistantMount.defaultReview(items);
@@ -123,7 +120,7 @@ export class AssistantMount {
     if (action === "place_callback_hold") {
       const check = App.page.checkCallbackHold(args);
       if (!check.ok) {
-        return { refusal: check.reason };
+        return { "Requested Token": String(args?.matchToken || "unspecified"), "Pre-Check Guard": check.reason, "Effect If Confirmed": "No hold placed until a valid matchToken and current version are provided." };
       }
       return {
         "Shelter": check.shelterName,

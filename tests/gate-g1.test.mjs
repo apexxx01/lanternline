@@ -99,8 +99,8 @@ test("ShelterEngine: callback hold enforces optimistic expectedVersion lock", as
   assert.ok(valid.hold.holdCode.startsWith("HOLD-"));
 });
 
-test("HubCore: two-stage blind filter + salted challenge + ES256 JWS keeps direct PII out of public state and wire logs", async () => {
-  const hub = new HubCore();
+test("HubCore: constant-shape Stage 1 + PBKDF2 Stage 2 + server ES256 JWKS keeps direct PII out of public state and wire logs", async () => {
+  const hub = new HubCore({ useLiveEdge: false });
   const saved = hub.saveSearchProfile({
     guardianLabel: "Meera",
     ageBand: "7-9",

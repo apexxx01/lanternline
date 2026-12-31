@@ -2,11 +2,11 @@
 import { App } from "./script.js";
 
 export class AssistantMount {
-  static GREETING = "I can help you run a Stage 1 coarse blind search across four sovereign emergency shelters, complete the Stage 2 salted family-secret challenge without sending plaintext secrets, and issue a confirmed ECDSA P-256 signed 30-minute coordinator callback hold.";
+  static GREETING = "I can help you run a Stage 1 constant-shape blind search across four sovereign emergency shelters (0 bits presence leaked), complete the Stage 2 PBKDF2-HMAC-SHA256 (210,000 iterations) salted family-secret challenge, and issue a server-signed ECDSA P-256 30-minute coordinator callback hold.";
 
   static DIALOGS = {
     issue_reunification_callback: {
-      title: "Issue an ECDSA-signed 30-minute reunification hold?",
+      title: "Issue a server-signed 30-minute reunification hold?",
       sentence: "LanternLine will send only the verified match token and guardian label to the shelter coordinator desk below. Direct PII (child full name, birthmark, family secret) stays sealed in your browser, and physical government ID is required in person at the desk.",
       confirm: "Issue signed callback hold",
       decline: "Don't issue hold",
@@ -72,9 +72,6 @@ export class AssistantMount {
     const own = items.length === 1 && items[0].origin === pageOrigin;
     if (own && Object.hasOwn(AssistantMount.DIALOGS, items[0].action)) {
       const content = AssistantMount.dialogContent(items[0]);
-      if (content.refusal) {
-        throw new Error(content.refusal);
-      }
       confirmed = await new Promise(AssistantMount.openDialog.bind(null, content));
     } else {
       confirmed = await AssistantMount.defaultReview(items);
@@ -114,7 +111,6 @@ export class AssistantMount {
     return {
       ...AssistantMount.DIALOGS[item.action],
       details,
-      refusal: details.refusal,
       exact: `${item.action} on ${item.origin} (${item.effect})\n${JSON.stringify(item.arguments, null, 2)}`,
     };
   }
@@ -123,7 +119,12 @@ export class AssistantMount {
     if (action === "issue_reunification_callback") {
       const check = App.page.checkCallbackDispatch(args);
       if (!check.ok) {
-        return { refusal: check.reason };
+        return {
+          "Requested Shelter": String(args?.shelterId || "unspecified"),
+          "Guardian Label": String(args?.guardianLabel || "unspecified"),
+          "Pre-Check Guard": check.reason,
+          "Effect If Confirmed": "No hold will be issued until Stage-2 PBKDF2 verification succeeds.",
+        };
       }
       return {
         "Shelter": check.shelterName,

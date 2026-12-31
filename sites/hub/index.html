@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LanternLine — Zero-Database Post-Disaster Family Reunification Mesh</title>
-  <meta name="description" content="Find your child after a disaster without putting a single child's name on the internet. Five-origin Open Agentic Web mesh with salted family-secret challenge-response and ECDSA P-256 signed reunification passes.">
+  <meta name="description" content="Find your child after a disaster without putting a single child's name on the internet. Five-origin Open Agentic Web mesh with constant-shape decoy nonces, PBKDF2-HMAC-SHA256 (210,000 iterations) salted challenge-response, and shelter-signed ECDSA P-256 (ES256) JWKS reunification passes.">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="assistant.css">
   <script type="module" src="script.js"></script>
@@ -14,7 +14,7 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <div>
-        <span class="pill">Open Agentic Web · 5-Origin Zero-Database Mesh</span>
+        <span class="pill">Open Agentic Web · 5-Origin Sovereign Edge Mesh</span>
         <h1>LanternLine</h1>
         <p class="subtitle">Find your child after a disaster — without putting a single child's name on the internet.</p>
       </div>
@@ -35,7 +35,7 @@
   <main class="container">
     <div class="drill-banner">
       <div>
-        <strong>Calm Guided Flow (Meera's Flood Drill):</strong> 1) Search 4 shelters with coarse descriptors → 2) Answer the shelter's private family challenge (salted SHA-256, never plaintext) → 3) Confirm your ES256-signed Desk B reunification pass.
+        <strong>Calm Guided Flow (Meera's Flood Drill):</strong> 1) Query all 4 shelters (constant-shape decoy nonces leak 0 bits of presence) → 2) Prove your private family nickname via typo-tolerant PBKDF2-HMAC-SHA256 (210,000 iters) → 3) Confirm your shelter-signed ES256 Desk B reunification pass.
       </div>
       <span class="drill-pill">Synthetic Drill Data · 0 Real PII</span>
     </div>
@@ -44,12 +44,12 @@
       <div class="section-head">
         <div>
           <h2 id="map-heading">Sector 4 Emergency Shelters</h2>
-          <p class="muted">Each shelter runs on its own sovereign HTTPS origin and never publishes a list of children.</p>
+          <p class="muted">Each shelter runs on its own sovereign HTTPS origin with its own Edge signing key (<code>/.well-known/jwks.json</code>) and never publishes a list of children.</p>
         </div>
         <div class="map-legend">
           <span class="legend-item"><i class="dot dot-t3"></i>Verified Match</span>
-          <span class="legend-item"><i class="dot dot-t1"></i>Challenge Pending</span>
-          <span class="legend-item"><i class="dot dot-t0"></i>No Candidate</span>
+          <span class="legend-item"><i class="dot dot-t1"></i>Challenge Issued</span>
+          <span class="legend-item"><i class="dot dot-t0"></i>Unmatched</span>
           <span class="legend-item"><i class="dot dot-shuttle"></i>Relief Shuttle</span>
         </div>
       </div>
@@ -144,7 +144,7 @@
             <input type="text" name="childFullName" value="Aarav Kulkarni">
           </label>
           <label>
-            Private Family Nickname (Challenge Key)
+            Private Family Nickname (Typo-Tolerant PBKDF2 Key)
             <input type="text" name="familySecret" value="Chintu">
           </label>
           <label>
@@ -166,11 +166,11 @@
       <section class="card">
         <h2>Step 2 &amp; 3 · Private Challenge &amp; Reunification Pass</h2>
         <div id="challenge-panel" class="stage-box">
-          <p class="muted">Run Step 1 first. If a shelter finds a candidate, it issues a salted family-secret challenge instead of confirming presence to strangers.</p>
+          <p class="muted">Run Step 1 first. All 4 shelters issue constant-shape challenge nonces so no shelter location leaks before Stage 2 PBKDF2 verification.</p>
         </div>
-        <h3 class="mini-h3">Confirmed Desk Reunification Pass (ECDSA P-256)</h3>
+        <h3 class="mini-h3">Shelter-Signed Desk Reunification Pass (ES256 JWKS)</h3>
         <div id="callback-receipt-box" class="receipt-box">
-          <p class="muted">Complete the private family challenge to unlock your confirmed 30-minute coordinator hold and Desk ID instructions.</p>
+          <p class="muted">Complete the private family challenge to unlock your shelter-signed 30-minute coordinator hold and Desk ID instructions.</p>
         </div>
       </section>
     </div>
@@ -182,7 +182,7 @@
 
     <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
       <h2 id="assistant-heading">Ask LanternLine Assistant</h2>
-      <p>Use plain speech to search all four sovereign shelters, complete the private family challenge, or issue a confirmed 30-minute coordinator hold.</p>
+      <p>Use plain speech to search all four sovereign shelters, complete the PBKDF2 salted family challenge, or issue a confirmed 30-minute coordinator hold.</p>
       <p class="assistant-note">Your messages and the 4 coarse descriptors go to the LLM provider you choose below. Direct PII and your family nickname stay sealed in browser <code>sly_data</code>. You confirm every irreversible hold before it runs.</p>
       <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the calm guided flow above.</p>
       <div id="agent-app">
@@ -215,27 +215,27 @@
       </div>
 
       <div class="drawer-card">
-        <h3>2. Adversarial Threat Tests &amp; ES256 JWS Verifier</h3>
-        <p class="muted">Test how shelters block both roster scrapers and abusive requesters who know a child's clothing but not the family secret.</p>
+        <h3>2. Adversarial Threat Tests &amp; Shelter JWKS Verifier</h3>
+        <p class="muted">Test how shelter Edge Workers block wildcard scrapers and unauthorized strangers, and verify the shelter-signed ES256 pass against <code>/.well-known/jwks.json</code>.</p>
         <div class="form-actions">
           <button type="button" id="trap-attack-btn" class="btn-danger">Simulate Scraper Attack</button>
-          <button type="button" id="abusive-challenge-btn" class="btn-danger">Simulate Abusive Requester (Wrong Secret)</button>
-          <button type="button" id="verify-jws-btn" class="btn-ok">Verify ES256 JWS Pass</button>
+          <button type="button" id="abusive-challenge-btn" class="btn-danger">Simulate Unauthorized Caller (Wrong Secret)</button>
+          <button type="button" id="verify-jws-btn" class="btn-ok">Verify Against Shelter JWKS</button>
           <button type="button" id="tamper-jws-btn" class="btn-ghost">Test 1-Byte Tamper</button>
         </div>
         <div id="audit-proof-out" class="receipt-box mono">No security test run yet.</div>
         <p class="muted" style="margin-top:0.6rem;font-size:0.78rem;">
-          <strong>Honest boundary:</strong> Static <code>*.pages.dev</code> origins enforce anti-enumeration &amp; ES256 signing locally for zero-infrastructure disaster resilience; production municipal deployments pair this with our included <code>edge/rate-limit-worker.js</code> for server-enforced IP rate limits &amp; hold locks.
+          <strong>Honest threat boundary:</strong> Stage 1 constant-shape decoy nonces close the presence oracle; Stage 2 PBKDF2-HMAC-SHA256 (210,000 iters) blocks strangers &amp; scrapers via live Cloudflare Pages Edge Functions (<code>/api/challenge</code>, <code>/api/verify</code>, <code>/api/hold</code>, <code>/.well-known/jwks.json</code>); physical government ID + child confirmation at Desk protects against known-secret insiders (e.g., estranged relatives).
         </p>
       </div>
 
       <div class="drawer-card full-span">
-        <h3>3. LanternLine Shelter Kit (MIT · Local CSV → Sovereign Node)</h3>
+        <h3>3. LanternLine Shelter Kit (MIT · Zero-CLI Volunteer Intake Exporter)</h3>
         <div class="kit-grid">
           <div class="kit-inputs">
             <label>Shelter Name <input type="text" id="kit-shelter-name" value="Red Cross North Camp"></label>
             <label>Zone / Desk <input type="text" id="kit-shelter-zone" value="Sector 2 — Desk A"></label>
-            <label>Local Intake CSV (0 bytes uploaded)
+            <label>Local Intake CSV (0 bytes uploaded; offline-to-edge sync bundle)
               <textarea id="kit-csv-input" rows="4">intakeRef,ageBand,exactAge,clothingColor,clothingItem,languages,foundZone,firstInitial
 RCN-01,4-6,5,yellow,raincoat,kannada|english,sector-2,m
 RCN-02,7-9,8,blue,hoodie,hindi|english,sector-2,r</textarea>
