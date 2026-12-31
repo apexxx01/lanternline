@@ -1,6 +1,56 @@
 /* LanternLine — Brutalist Editorial Monochrome Design System
    Pure obsidian black (#050505) & archival paper white (#f4f4f0), hairline 1px grids,
-   Editorial serif headlines, full-bleed 100vh 3D topographic map hero, crisp pixel-matrix numerals. */
+   Self-hosted Instrument Serif + Space Grotesk + JetBrains Mono typography. */
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("./fonts/instrument-serif-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("./fonts/instrument-serif-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("./fonts/space-grotesk-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("./fonts/space-grotesk-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("./fonts/space-grotesk-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("./fonts/jetbrains-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("./fonts/jetbrains-mono-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   --bg: #050505;
@@ -9,12 +59,13 @@
   --paper: #f4f4f0;
   --paper-ink: #070707;
   --fg: #f4f4f0;
-  --muted: rgba(244, 244, 240, 0.56);
-  --dim: rgba(244, 244, 240, 0.34);
+  --muted: rgba(244, 244, 240, 0.62);
+  --dim: rgba(244, 244, 240, 0.36);
   --line: rgba(244, 244, 240, 0.16);
   --line-strong: rgba(244, 244, 240, 0.42);
-  --serif: "Didot", "Baskerville", "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
-  --mono: "SF Mono", "Menlo", "Monaco", "Consolas", ui-monospace, monospace;
+  --serif: "Instrument Serif", Georgia, serif;
+  --sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 html[data-theme="light"] {
@@ -24,8 +75,8 @@ html[data-theme="light"] {
   --paper: #070707;
   --paper-ink: #f4f4f0;
   --fg: #070707;
-  --muted: rgba(7, 7, 7, 0.62);
-  --dim: rgba(7, 7, 7, 0.4);
+  --muted: rgba(7, 7, 7, 0.64);
+  --dim: rgba(7, 7, 7, 0.42);
   --line: rgba(7, 7, 7, 0.18);
   --line-strong: rgba(7, 7, 7, 0.48);
 }
@@ -37,8 +88,8 @@ html, body {
   padding: 0;
   background: var(--bg);
   color: var(--fg);
-  font-family: var(--mono);
-  font-size: 13px;
+  font-family: var(--sans);
+  font-size: 14px;
   line-height: 1.55;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -67,6 +118,7 @@ html, body {
   background: rgba(5, 5, 5, 0.94);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
 }
 html[data-theme="light"] .topbar { background: rgba(244, 244, 240, 0.94); }
 
@@ -178,10 +230,10 @@ html[data-theme="light"] .topbar { background: rgba(244, 244, 240, 0.94); }
 .hero-headline {
   font-family: var(--serif);
   font-weight: 400;
-  font-size: clamp(3rem, 6.2vw, 5.4rem);
-  line-height: 1.02;
-  letter-spacing: -0.025em;
-  margin: 0 auto 12px;
+  font-size: clamp(3.6rem, 7.2vw, 6.2rem);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+  margin: 0 auto 14px;
   max-width: 1120px;
 }
 .hero-headline em { font-style: italic; }
@@ -194,11 +246,13 @@ html[data-theme="light"] .topbar { background: rgba(244, 244, 240, 0.94); }
 }
 
 .hero-sub {
-  max-width: 660px;
-  margin: 0 auto 18px;
+  max-width: 640px;
+  margin: 0 auto 20px;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.6;
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.55;
+  letter-spacing: -0.005em;
 }
 .hero-sub strong { color: var(--fg); font-weight: 500; }
 
@@ -296,6 +350,7 @@ html[data-theme="light"] .view-tabs { background: rgba(244, 244, 240, 0.88); }
 .view-tab.active { background: var(--fg); color: var(--bg); font-weight: 600; }
 
 .map-hint {
+  font-family: var(--mono);
   font-size: 9.5px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -313,6 +368,7 @@ html[data-theme="light"] .map-hint { background: rgba(244, 244, 240, 0.8); }
   border-bottom: 1px solid var(--line);
   text-align: left;
   background: var(--bg-panel);
+  font-family: var(--mono);
 }
 
 .hero-metric-cell {
@@ -331,8 +387,8 @@ html[data-theme="light"] .map-hint { background: rgba(244, 244, 240, 0.8); }
 }
 
 .hero-metric-val {
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--fg);
 }
@@ -751,6 +807,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.78); }
   align-items: center;
   justify-content: space-between;
   padding: 0 12px;
+  font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;

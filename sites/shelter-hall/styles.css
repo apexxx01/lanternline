@@ -1,15 +1,66 @@
 /* LanternLine Sovereign Shelter Node — Brutalist Editorial Monochrome */
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("./fonts/instrument-serif-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("./fonts/instrument-serif-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("./fonts/space-grotesk-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("./fonts/space-grotesk-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("./fonts/space-grotesk-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("./fonts/jetbrains-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("./fonts/jetbrains-mono-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg: #050505;
   --bg-solid: #080808;
   --paper: #f4f4f0;
   --paper-ink: #070707;
   --fg: #f4f4f0;
-  --muted: rgba(244, 244, 240, 0.56);
+  --muted: rgba(244, 244, 240, 0.62);
   --line: rgba(244, 244, 240, 0.16);
   --line-strong: rgba(244, 244, 240, 0.42);
-  --serif: "Didot", "Baskerville", "Iowan Old Style", Georgia, serif;
-  --mono: "SF Mono", "Menlo", "Monaco", ui-monospace, monospace;
+  --serif: "Instrument Serif", Georgia, serif;
+  --sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 html[data-theme="light"] {
@@ -18,7 +69,7 @@ html[data-theme="light"] {
   --paper: #070707;
   --paper-ink: #f4f4f0;
   --fg: #070707;
-  --muted: rgba(7, 7, 7, 0.62);
+  --muted: rgba(7, 7, 7, 0.64);
   --line: rgba(7, 7, 7, 0.18);
   --line-strong: rgba(7, 7, 7, 0.48);
 }
@@ -29,10 +80,11 @@ html, body {
   padding: 0;
   background: var(--bg);
   color: var(--fg);
-  font-family: var(--mono);
-  font-size: 13px;
+  font-family: var(--sans);
+  font-size: 14px;
   line-height: 1.55;
   padding-bottom: 42px;
+  -webkit-font-smoothing: antialiased;
 }
 
 .topbar {
@@ -41,6 +93,7 @@ html, body {
   z-index: 40;
   background: var(--bg);
   border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
 }
 
 .topbar-grid {
