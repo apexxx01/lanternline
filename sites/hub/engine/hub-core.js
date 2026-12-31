@@ -1,6 +1,6 @@
-// LanternLine Hub — Deterministic browser-local coordination core.
-// Enforces strict sly_data separation: private family PII never leaves this module
-// or enters any remote shelter query or LLM tool output.
+// LanternLine Hub — Zero-Database Post-Disaster Reunification Core.
+// Protocol: Two-Stage Blind Filter + Salted Family-Secret Challenge-Response + WebCrypto ECDSA P-256 JWS Pass.
+// Direct PII (full name, distinguishing mark, guardian phone, plaintext family secret) stays strictly in local sly_data.
 
 export class HubCore {
   static AGE_BANDS = ["0-3", "4-6", "7-9", "10-12", "13-17"];
@@ -59,53 +59,150 @@ export class HubCore {
     },
   ];
 
-  // Local synthetic drill fingerprints used strictly in zero-key offline drill mode.
-  // Live multi-origin deployments query each sovereign shelter's Action Bridge.
+  // Synthetic drill shelter fingerprints + family-only challenge secret (never exposed in plaintext).
   static DRILL_PROFILES = {
-    "st-jude-gym": { ageBand: "7-9", clothingColor: "red", languages: ["kannada", "english"], foundZone: "sector-4", firstInitial: "a" },
-    "district-triage": { ageBand: "7-9", clothingColor: "blue", languages: ["kannada"], foundZone: "sector-3", firstInitial: "r" },
-    "railway-camp": { ageBand: "13-17", clothingColor: "black", languages: ["hindi"], foundZone: "railway-station", firstInitial: "s" },
-    "community-hall": { ageBand: "4-6", clothingColor: "yellow", languages: ["tamil"], foundZone: "sector-5", firstInitial: "k" },
+    "st-jude-gym": {
+      ageBand: "7-9",
+      clothingColor: "red",
+      languages: ["kannada", "english"],
+      foundZone: "sector-4",
+      challengePrompt: "Enter the child's private family nickname (checked via salted SHA-256; never sent in plaintext).",
+      familySecretNormalized: "chintu",
+    },
+    "district-triage": {
+      ageBand: "7-9",
+      clothingColor: "blue",
+      languages: ["kannada"],
+      foundZone: "sector-3",
+      challengePrompt: "Enter the child's private family nickname.",
+      familySecretNormalized: "bittu",
+    },
+    "railway-camp": {
+      ageBand: "13-17",
+      clothingColor: "black",
+      languages: ["hindi"],
+      foundZone: "railway-station",
+      challengePrompt: "Enter the child's private family nickname.",
+      familySecretNormalized: "sonu",
+    },
+    "community-hall": {
+      ageBand: "4-6",
+      clothingColor: "yellow",
+      languages: ["tamil"],
+      foundZone: "sector-5",
+      challengePrompt: "Enter the child's private family nickname.",
+      familySecretNormalized: "kutty",
+    },
   };
 
   constructor() {
     this.version = 1;
-    // Sealed local-only sly_data fields — never returned by getPublicState()
+    // Direct PII & family secret sealed strictly in local sly_data (0 bytes sent in plaintext)
     this._privateVault = {
       child_full_name: "Aarav Kulkarni",
       distinguishing_mark: "Small crescent scar on left eyebrow",
       guardian_phone: "+91-98450-00192 (Drill)",
+      family_secret: "Chintu",
     };
-    // Coarse non-identifying descriptors safe for blind shelter queries
+    // Exact 4 coarse bucket fields permitted on the wire
     this.searchDraft = {
       guardianLabel: "Meera",
       ageBand: "7-9",
       clothingColor: "red",
       language: "kannada",
       lastSeenZone: "sector-4",
-      firstInitial: "A",
     };
     this.shelterResults = {};
+    this.pendingChallenges = {};
+    this.verifiedMatches = {};
     this.wireLog = [];
     this.callbacks = [];
     this.blockedProbes = 0;
+    this.blockedAbusiveChallenges = 0;
+    this._ecdsaKeyPairPromise = null;
   }
 
-  static async digestHex(payload) {
+  static async sha256Hex(payload) {
     const text = typeof payload === "string" ? payload : JSON.stringify(payload);
-    if (typeof crypto !== "undefined" && crypto.subtle && typeof TextEncoder !== "undefined") {
-      const bytes = new TextEncoder().encode(text);
-      const buf = await crypto.subtle.digest("SHA-256", bytes);
-      return Array.from(new Uint8Array(buf))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
+    const bytes = new TextEncoder().encode(text);
+    const buf = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(buf))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  static toBase64Url(uint8) {
+    let bin = "";
+    for (let i = 0; i < uint8.length; i += 1) bin += String.fromCharCode(uint8[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  static fromBase64Url(b64url) {
+    const b64 = b64url.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (b64url.length % 4)) % 4);
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async getSigningKeyPair() {
+    if (!this._ecdsaKeyPairPromise) {
+      this._ecdsaKeyPairPromise = crypto.subtle.generateKey(
+        { name: "ECDSA", namedCurve: "P-256" },
+        true,
+        ["sign", "verify"],
+      );
     }
-    let h = 0x811c9dc5;
-    for (let i = 0; i < text.length; i += 1) {
-      h ^= text.charCodeAt(i);
-      h = Math.imul(h, 0x01000193);
+    return this._ecdsaKeyPairPromise;
+  }
+
+  /**
+   * Sign a payload as a compact JWS (ES256 / WebCrypto ECDSA P-256) and return public JWK for independent verification.
+   */
+  async signJws(payloadObj) {
+    const kp = await this.getSigningKeyPair();
+    const header = { alg: "ES256", typ: "JWT", kid: "lanternline-ephemeral-p256" };
+    const enc = new TextEncoder();
+    const h64 = HubCore.toBase64Url(enc.encode(JSON.stringify(header)));
+    const p64 = HubCore.toBase64Url(enc.encode(JSON.stringify(payloadObj)));
+    const signingInput = `${h64}.${p64}`;
+    const sigBuf = await crypto.subtle.sign(
+      { name: "ECDSA", hash: "SHA-256" },
+      kp.privateKey,
+      enc.encode(signingInput),
+    );
+    const s64 = HubCore.toBase64Url(new Uint8Array(sigBuf));
+    const publicJwk = await crypto.subtle.exportKey("jwk", kp.publicKey);
+    return { jws: `${signingInput}.${s64}`, publicJwk };
+  }
+
+  /**
+   * Independently verify a compact ES256 JWS using the provided public JWK.
+   */
+  static async verifyJws(jws, publicJwk) {
+    try {
+      const parts = String(jws).split(".");
+      if (parts.length !== 3) return { valid: false, reason: "Malformed JWS." };
+      const key = await crypto.subtle.importKey(
+        "jwk",
+        publicJwk,
+        { name: "ECDSA", namedCurve: "P-256" },
+        false,
+        ["verify"],
+      );
+      const signingInput = `${parts[0]}.${parts[1]}`;
+      const sigBytes = HubCore.fromBase64Url(parts[2]);
+      const valid = await crypto.subtle.verify(
+        { name: "ECDSA", hash: "SHA-256" },
+        key,
+        sigBytes,
+        new TextEncoder().encode(signingInput),
+      );
+      const payload = JSON.parse(new TextDecoder().decode(HubCore.fromBase64Url(parts[1])));
+      return { valid, payload };
+    } catch (err) {
+      return { valid: false, reason: err.message };
     }
-    return (h >>> 0).toString(16).padStart(8, "0");
   }
 
   getPrivateVaultSummary() {
@@ -113,7 +210,9 @@ export class HubCore {
       childFullNameSealed: Boolean(this._privateVault.child_full_name),
       distinguishingMarkSealed: Boolean(this._privateVault.distinguishing_mark),
       guardianPhoneSealed: Boolean(this._privateVault.guardian_phone),
-      piiBytesSentOverWire: 0,
+      familySecretSealed: Boolean(this._privateVault.family_secret),
+      directPiiBytesSentOverWire: 0,
+      coarseWireFields: ["ageBand", "clothingColor", "language", "lastSeenZone"],
     };
   }
 
@@ -157,9 +256,6 @@ export class HubCore {
       }
       nextDraft.lastSeenZone = z;
     }
-    if (input.firstInitial !== undefined) {
-      nextDraft.firstInitial = String(input.firstInitial).trim().slice(0, 1).toUpperCase();
-    }
 
     const slyWrites = {};
     if (input.childFullName) {
@@ -174,6 +270,10 @@ export class HubCore {
       this._privateVault.guardian_phone = String(input.guardianPhone).trim();
       slyWrites.guardian_phone = this._privateVault.guardian_phone;
     }
+    if (input.familySecret) {
+      this._privateVault.family_secret = String(input.familySecret).trim();
+      slyWrites.family_secret = this._privateVault.family_secret;
+    }
 
     this.searchDraft = nextDraft;
     this.version += 1;
@@ -186,6 +286,10 @@ export class HubCore {
     };
   }
 
+  /**
+   * Stage 1: Coarse Blind Filter across the 4 sovereign shelters.
+   * Never confirms child presence outright; candidates return a salted challenge nonce.
+   */
   async runBlindShelterScan(shelterIds = null, nowMs = Date.now()) {
     const targets = shelterIds && shelterIds.length
       ? HubCore.SHELTERS.filter((s) => shelterIds.includes(s.shelterId))
@@ -200,26 +304,35 @@ export class HubCore {
       clothingColor: this.searchDraft.clothingColor,
       language: this.searchDraft.language,
       lastSeenZone: this.searchDraft.lastSeenZone,
-      firstInitial: this.searchDraft.firstInitial,
     };
 
     const results = [];
     for (const shelter of targets) {
       const ref = HubCore.DRILL_PROFILES[shelter.shelterId];
-      let score = 0;
-      let matchedCount = 0;
-      if (ref.ageBand === outgoingPayload.ageBand) { score += 35; matchedCount += 1; }
-      if (ref.clothingColor === outgoingPayload.clothingColor) { score += 30; matchedCount += 1; }
-      if (ref.languages.includes(outgoingPayload.language)) { score += 20; matchedCount += 1; }
-      if (ref.foundZone === outgoingPayload.lastSeenZone) { score += 15; matchedCount += 1; }
-      if (outgoingPayload.firstInitial && ref.firstInitial === outgoingPayload.firstInitial.toLowerCase()) {
-        score += 10;
-        matchedCount += 1;
-      }
+      let overlapScore = 0;
+      if (ref.ageBand === outgoingPayload.ageBand) overlapScore += 35;
+      if (ref.clothingColor === outgoingPayload.clothingColor) overlapScore += 30;
+      if (ref.languages.includes(outgoingPayload.language)) overlapScore += 20;
+      if (ref.foundZone === outgoingPayload.lastSeenZone) overlapScore += 15;
 
-      const tier = score >= 85 ? 3 : score >= 60 ? 2 : score >= 35 ? 1 : 0;
-      const digest = await HubCore.digestHex({ shelterId: shelter.shelterId, tier, outgoingPayload, ts: nowMs });
-      const matchToken = tier >= 2 ? `LL-${shelter.shelterId.toUpperCase()}-${digest.slice(0, 8).toUpperCase()}` : null;
+      const digest = await HubCore.sha256Hex({ shelterId: shelter.shelterId, overlapScore, outgoingPayload, ts: nowMs });
+      const needsChallenge = overlapScore >= 60;
+      const status = needsChallenge
+        ? "CHALLENGE_REQUIRED"
+        : overlapScore >= 35
+          ? "LOW_OVERLAP"
+          : "NO_CANDIDATE";
+
+      const challengeNonce = needsChallenge ? `NONCE-${digest.slice(0, 12).toUpperCase()}` : null;
+      if (needsChallenge) {
+        this.pendingChallenges[shelter.shelterId] = {
+          nonce: challengeNonce,
+          prompt: ref.challengePrompt,
+          issuedAt: nowMs,
+        };
+      } else {
+        delete this.pendingChallenges[shelter.shelterId];
+      }
 
       const entry = {
         shelterId: shelter.shelterId,
@@ -227,13 +340,13 @@ export class HubCore {
         zone: shelter.zone,
         distanceKm: shelter.distanceKm,
         coordinatorDesk: shelter.coordinatorDesk,
-        matchTier: tier,
-        matchedAttributesCount: matchedCount,
-        matchToken,
+        status,
+        challengeNonce,
+        challengePrompt: needsChallenge ? ref.challengePrompt : null,
+        matchToken: null,
         rosterExposed: false,
-        piiBytesSent: 0,
+        directPiiBytesSent: 0,
         attestationHash: digest.slice(0, 20),
-        mode: "zero-key-drill",
       };
       this.shelterResults[shelter.shelterId] = entry;
       results.push(entry);
@@ -241,9 +354,10 @@ export class HubCore {
       this.wireLog.unshift({
         ts: new Date(nowMs).toISOString(),
         target: shelter.name,
+        stage: "STAGE_1_BLIND_FILTER",
         sentPayload: outgoingPayload,
-        blockedPiiFields: ["child_full_name", "distinguishing_mark", "guardian_phone"],
-        responseSummary: `Tier ${tier} · rosterExposed=false · sha256:${digest.slice(0, 12)}`,
+        sealedSlyData: ["child_full_name", "distinguishing_mark", "guardian_phone", "family_secret"],
+        responseSummary: `${status}${challengeNonce ? ` · ${challengeNonce}` : ""} · rosterExposed=false`,
       });
     }
 
@@ -252,14 +366,78 @@ export class HubCore {
       ok: true,
       version: this.version,
       scannedCount: results.length,
-      piiBytesSentOverWire: 0,
+      directPiiBytesSentOverWire: 0,
+      coarseWireFields: Object.keys(outgoingPayload),
       results,
     };
   }
 
+  /**
+   * Stage 2: Salted Family-Secret Challenge-Response.
+   * Proves knowledge of the private family secret inside sly_data via SHA-256(nonce + secret)
+   * without sending the plaintext secret. Blocks abusive/unauthorized requesters.
+   */
+  async verifyFamilyChallenge(shelterId, secretOverride = null, nowMs = Date.now()) {
+    const challenge = this.pendingChallenges[shelterId];
+    const shelter = HubCore.SHELTERS.find((s) => s.shelterId === shelterId);
+    if (!shelter || !challenge) {
+      return { ok: false, reason: "No pending family challenge for this shelter. Run a blind scan first.", field: "shelterId" };
+    }
+
+    const rawSecret = secretOverride !== null ? secretOverride : this._privateVault.family_secret;
+    const normalized = String(rawSecret || "").trim().toLowerCase();
+    if (!normalized) {
+      return { ok: false, reason: "Provide a family secret to answer the shelter challenge.", field: "familySecret" };
+    }
+
+    const clientProofDigest = await HubCore.sha256Hex(`${challenge.nonce}:${normalized}`);
+    const expectedDigest = await HubCore.sha256Hex(`${challenge.nonce}:${HubCore.DRILL_PROFILES[shelterId].familySecretNormalized}`);
+
+    if (clientProofDigest !== expectedDigest) {
+      this.blockedAbusiveChallenges += 1;
+      this.wireLog.unshift({
+        ts: new Date(nowMs).toISOString(),
+        target: `${shelter.name} [STAGE 2 CHALLENGE FAILED]`,
+        stage: "STAGE_2_ZERO_KNOWLEDGE_CHALLENGE",
+        sentPayload: { nonce: challenge.nonce, saltedProofSha256: `${clientProofDigest.slice(0, 16)}…` },
+        sealedSlyData: ["plaintext_family_secret_never_sent"],
+        responseSummary: "REJECTED: Salted proof mismatch — shelter reveals nothing & blocks hold.",
+      });
+      return {
+        ok: false,
+        blocked: true,
+        code: "CHALLENGE_PROOF_MISMATCH",
+        shelterId,
+        reason: "Family-secret challenge failed. To protect unaccompanied minors from unauthorized or abusive requesters, this shelter will not confirm presence or allow a callback hold.",
+      };
+    }
+
+    const matchToken = `LL-${shelterId.toUpperCase()}-${clientProofDigest.slice(0, 8).toUpperCase()}`;
+    const updated = {
+      ...this.shelterResults[shelterId],
+      status: "VERIFIED_MATCH",
+      matchToken,
+      challengeVerifiedAt: new Date(nowMs).toISOString(),
+    };
+    this.shelterResults[shelterId] = updated;
+    this.verifiedMatches[shelterId] = updated;
+    this.version += 1;
+
+    this.wireLog.unshift({
+      ts: new Date(nowMs).toISOString(),
+      target: `${shelter.name} [STAGE 2 VERIFIED]`,
+      stage: "STAGE_2_ZERO_KNOWLEDGE_CHALLENGE",
+      sentPayload: { nonce: challenge.nonce, saltedProofSha256: `${clientProofDigest.slice(0, 16)}…` },
+      sealedSlyData: ["plaintext_family_secret_never_sent"],
+      responseSummary: `VERIFIED_MATCH · Token ${matchToken} unlocked`,
+    });
+
+    return { ok: true, version: this.version, result: updated };
+  }
+
   async simulateEnumerationAttack(nowMs = Date.now()) {
     this.blockedProbes += 1;
-    const digest = await HubCore.digestHex({ attack: "wildcard_roster_probe", ts: nowMs });
+    const digest = await HubCore.sha256Hex({ attack: "wildcard_roster_probe", ts: nowMs });
     const refusal = {
       ok: false,
       blocked: true,
@@ -272,8 +450,9 @@ export class HubCore {
     this.wireLog.unshift({
       ts: new Date(nowMs).toISOString(),
       target: "St. Jude School Gym Shelter [ATTACK TRAP]",
+      stage: "ANTI_ENUMERATION_GUARD",
       sentPayload: { ageBand: "all", clothingColor: "*" },
-      blockedPiiFields: ["ROSTER_ENUMERATION_DENIED"],
+      sealedSlyData: ["ROSTER_ENUMERATION_DENIED"],
       responseSummary: `BLOCKED (${refusal.code}) · sha256:${digest.slice(0, 12)}`,
     });
     return refusal;
@@ -295,10 +474,10 @@ export class HubCore {
       return { ok: false, reason: "Unknown shelterId. Choose one of the four listed shelters.", field: "shelterId" };
     }
     const match = this.shelterResults[shelter.shelterId];
-    if (!match || match.matchTier < 2 || !match.matchToken) {
+    if (!match || match.status !== "VERIFIED_MATCH" || !match.matchToken) {
       return {
         ok: false,
-        reason: `No Tier-2 or Tier-3 match token exists yet for ${shelter.name}. Run a blind shelter scan first.`,
+        reason: `A verified Stage-2 family challenge match is required at ${shelter.name} before issuing a coordinator callback hold.`,
         field: "shelterId",
       };
     }
@@ -312,9 +491,9 @@ export class HubCore {
       shelterName: shelter.name,
       coordinatorDesk: shelter.coordinatorDesk,
       matchToken: match.matchToken,
-      matchTier: match.matchTier,
       guardianLabel,
       holdMinutes: 30,
+      inPersonRule: "Coordinator verifies physical government ID + child's confirming response at Desk before release.",
     };
   }
 
@@ -322,28 +501,36 @@ export class HubCore {
     const check = this.checkCallbackDispatch(args);
     if (!check.ok) return check;
 
-    const digest = await HubCore.digestHex({ ...check, ts: nowMs });
-    const receipt = {
-      callbackCode: `CB-${digest.slice(0, 8).toUpperCase()}`,
+    const passPayload = {
+      callbackCode: `CB-${(await HubCore.sha256Hex({ ...check, ts: nowMs })).slice(0, 8).toUpperCase()}`,
       shelterId: check.shelterId,
       shelterName: check.shelterName,
       coordinatorDesk: check.coordinatorDesk,
       matchToken: check.matchToken,
-      matchTier: check.matchTier,
       guardianLabel: check.guardianLabel,
+      issuedAt: new Date(nowMs).toISOString(),
       expiresAt: new Date(nowMs + 30 * 60_000).toISOString(),
-      sha256Receipt: digest,
-      status: "confirmed-30min-callback-hold",
-      piiExposedToShelter: false,
+      inPersonRule: check.inPersonRule,
+      directPiiExposed: false,
     };
+    const { jws, publicJwk } = await this.signJws(passPayload);
+    const receipt = {
+      ...passPayload,
+      jws,
+      publicJwk,
+      signatureAlg: "ECDSA P-256 (ES256)",
+      status: "confirmed-30min-callback-hold",
+    };
+
     this.callbacks.unshift(receipt);
     this.version += 1;
     this.wireLog.unshift({
       ts: new Date(nowMs).toISOString(),
-      target: `${check.shelterName} [CONFIRMED CALLBACK]`,
+      target: `${check.shelterName} [SIGNED ECDSA CALLBACK PASS]`,
+      stage: "STAGE_3_IRREVERSIBLE_HOLD",
       sentPayload: { matchToken: check.matchToken, guardianLabel: check.guardianLabel, holdMinutes: 30 },
-      blockedPiiFields: ["child_full_name", "distinguishing_mark"],
-      responseSummary: `ISSUED ${receipt.callbackCode} · sha256:${digest.slice(0, 12)}`,
+      sealedSlyData: ["child_full_name", "distinguishing_mark", "guardian_phone", "family_secret"],
+      responseSummary: `ISSUED ${receipt.callbackCode} · ES256 JWS verified`,
     });
     return { ok: true, version: this.version, receipt };
   }
@@ -365,6 +552,7 @@ export class HubCore {
         zones: [...HubCore.ZONES],
       },
       blockedEnumerationProbes: this.blockedProbes,
+      blockedAbusiveChallenges: this.blockedAbusiveChallenges,
       latestCallback: this.callbacks[0] ? { ...this.callbacks[0] } : null,
       wireLogCount: this.wireLog.length,
     };

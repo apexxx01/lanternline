@@ -2,13 +2,13 @@
 import { App } from "./script.js";
 
 export class AssistantMount {
-  static GREETING = "I can help you scan four sovereign emergency shelters using coarse non-PII descriptors, inspect what stays sealed in your browser's sly_data, and issue a confirmed 30-minute coordinator callback hold when a match is found.";
+  static GREETING = "I can help you run a Stage 1 coarse blind search across four sovereign emergency shelters, complete the Stage 2 salted family-secret challenge without sending plaintext secrets, and issue a confirmed ECDSA P-256 signed 30-minute coordinator callback hold.";
 
   static DIALOGS = {
     issue_reunification_callback: {
-      title: "Issue a 30-minute reunification callback hold?",
-      sentence: "LanternLine will send only the signed match token and guardian label to the shelter coordinator desk below. Your child's full name and birthmark remain sealed in your browser.",
-      confirm: "Issue callback hold",
+      title: "Issue an ECDSA-signed 30-minute reunification hold?",
+      sentence: "LanternLine will send only the verified match token and guardian label to the shelter coordinator desk below. Direct PII (child full name, birthmark, family secret) stays sealed in your browser, and physical government ID is required in person at the desk.",
+      confirm: "Issue signed callback hold",
       decline: "Don't issue hold",
     },
   };
@@ -30,7 +30,7 @@ export class AssistantMount {
       const needsKey = AssistantMount.needsKey(booted.engine);
       if (status) {
         status.textContent = needsKey
-          ? "Assistant needs your AI provider key (Mozilla Otari BYOK supported below), or use the zero-key reunification workbench above."
+          ? "Assistant needs your AI provider key (Mozilla Otari BYOK supported below), or use the zero-key guided reunification flow above."
           : "Assistant connected to LanternLine Hub.";
       }
       if (!needsKey) {
@@ -39,7 +39,7 @@ export class AssistantMount {
       return booted.engine;
     } catch (error) {
       if (status) {
-        status.textContent = "The assistant could not load. You can still use the zero-key reunification workbench above.";
+        status.textContent = "The assistant could not load. You can still use the zero-key reunification flow above.";
       }
       console.error("Assistant startup failed", error);
       return null;
@@ -128,10 +128,10 @@ export class AssistantMount {
       return {
         "Shelter": check.shelterName,
         "Coordinator Desk": check.coordinatorDesk,
-        "Match Tier": `Tier ${check.matchTier}`,
         "Match Token": check.matchToken,
         "Guardian Label": check.guardianLabel,
         "Hold Duration": `${check.holdMinutes} minutes`,
+        "In-Person Rule": check.inPersonRule,
       };
     }
     return {};

@@ -12,7 +12,7 @@ import { HubCore } from "../sites/hub/engine/hub-core.js";
 
 const repoRoot = path.resolve(import.meta.dirname, "..");
 
-test("ShelterEngine: exact Aarav descriptor yields Tier 3 with zero roster leakage", async () => {
+test("ShelterEngine: exact Aarav descriptor yields match with zero roster leakage", async () => {
   const engine = new ShelterEngine(ShelterData.PRIVATE_ROSTER, ShelterData.SITE_INFO);
   const res = await engine.evaluateBlindMatch({
     ageBand: "7-9",
@@ -99,7 +99,7 @@ test("ShelterEngine: callback hold enforces optimistic expectedVersion lock", as
   assert.ok(valid.hold.holdCode.startsWith("HOLD-"));
 });
 
-test("HubCore: private sly_data PII never appears in public state or wire logs", async () => {
+test("HubCore: two-stage blind filter + salted challenge + ES256 JWS keeps direct PII out of public state and wire logs", async () => {
   const hub = new HubCore();
   const saved = hub.saveSearchProfile({
     guardianLabel: "Meera",
@@ -110,26 +110,41 @@ test("HubCore: private sly_data PII never appears in public state or wire logs",
     childFullName: "Aarav Kulkarni",
     distinguishingMark: "Crescent scar left eyebrow",
     guardianPhone: "+91-98450-00192",
+    familySecret: "Chintu",
   });
   assert.equal(saved.ok, true);
   assert.equal(saved.sly_data.child_full_name, "Aarav Kulkarni");
+  assert.equal(saved.sly_data.family_secret, "Chintu");
 
   const publicStateJson = JSON.stringify(hub.getPublicState());
   assert.equal(publicStateJson.includes("Aarav Kulkarni"), false);
   assert.equal(publicStateJson.includes("Crescent scar"), false);
   assert.equal(publicStateJson.includes("98450-00192"), false);
+  assert.equal(publicStateJson.includes("Chintu"), false);
 
+  // Stage 1: Coarse blind filter returns CHALLENGE_REQUIRED, never confirms child outright
   const scan = await hub.runBlindShelterScan();
   assert.equal(scan.ok, true);
-  assert.equal(scan.piiBytesSentOverWire, 0);
+  assert.equal(scan.directPiiBytesSentOverWire, 0);
+  assert.deepEqual(scan.coarseWireFields, ["ageBand", "clothingColor", "language", "lastSeenZone"]);
+
+  const stJude = scan.results.find((r) => r.shelterId === "st-jude-gym");
+  assert.equal(stJude.status, "CHALLENGE_REQUIRED");
+  assert.ok(stJude.challengeNonce && stJude.challengeNonce.startsWith("NONCE-"));
+  assert.equal(stJude.matchToken, null);
+
+  // Stage 2: Salted SHA-256 family-secret challenge unlocks VERIFIED_MATCH without sending plaintext secret
+  const verified = await hub.verifyFamilyChallenge("st-jude-gym");
+  assert.equal(verified.ok, true);
+  assert.equal(verified.result.status, "VERIFIED_MATCH");
+  assert.ok(verified.result.matchToken.startsWith("LL-ST-JUDE-GYM-"));
+
   const wireJson = JSON.stringify(hub.wireLog);
   assert.equal(wireJson.includes("Aarav Kulkarni"), false);
   assert.equal(wireJson.includes("98450-00192"), false);
+  assert.equal(wireJson.toLowerCase().includes("chintu"), false);
 
-  const stJude = scan.results.find((r) => r.shelterId === "st-jude-gym");
-  assert.equal(stJude.matchTier, 3);
-  assert.ok(stJude.matchToken);
-
+  // Stage 3: Irreversible callback hold signed with real WebCrypto ECDSA P-256 (ES256)
   const cb = await hub.issueCallbackToken({
     shelterId: "st-jude-gym",
     guardianLabel: "Meera",
@@ -137,7 +152,12 @@ test("HubCore: private sly_data PII never appears in public state or wire logs",
   });
   assert.equal(cb.ok, true);
   assert.ok(cb.receipt.callbackCode.startsWith("CB-"));
-  assert.equal(cb.receipt.piiExposedToShelter, false);
+  assert.equal(cb.receipt.directPiiExposed, false);
+  assert.equal(cb.receipt.signatureAlg, "ECDSA P-256 (ES256)");
+
+  const jwsCheck = await HubCore.verifyJws(cb.receipt.jws, cb.receipt.publicJwk);
+  assert.equal(jwsCheck.valid, true);
+  assert.equal(jwsCheck.payload.callbackCode, cb.receipt.callbackCode);
 });
 
 test("Compiled artifacts exist for both Gate G1 sites", () => {

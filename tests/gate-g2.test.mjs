@@ -27,7 +27,7 @@ const ALL_SHELTERS = [
 ];
 
 for (const s of ALL_SHELTERS) {
-  test(`${s.dir}: Aarav query returns exact expected Tier ${s.expectedAaravTier} with zero roster leakage`, async () => {
+  test(`${s.dir}: Aarav query returns exact expected score bucket (${s.expectedAaravTier}) with zero roster leakage`, async () => {
     const engine = new s.Engine(s.data.PRIVATE_ROSTER, s.data.SITE_INFO);
     const res = await engine.evaluateBlindMatch({
       ageBand: "7-9",
@@ -116,7 +116,7 @@ test("Shelter Kit CSV parser handles valid rows and defaults cleanly", () => {
   assert.equal(rows[1].clothingColor, "red");
 });
 
-test("HubCore: refuses callback hold on Tier-0 or Tier-1 shelters and accepts Tier-3 only after scan", async () => {
+test("HubCore: refuses callback hold before Stage-2 challenge verification and succeeds only on VERIFIED_MATCH", async () => {
   const hub = new HubCore();
   // Before scan -> must refuse
   const before = await hub.issueCallbackToken({
@@ -128,29 +128,39 @@ test("HubCore: refuses callback hold on Tier-0 or Tier-1 shelters and accepts Ti
 
   await hub.runBlindShelterScan();
 
-  // Tier-1 shelter -> must refuse
-  const tier1 = await hub.issueCallbackToken({
-    shelterId: "district-triage",
-    guardianLabel: "Meera",
-    expectedVersion: hub.getPublicState().version,
-  });
-  assert.equal(tier1.ok, false);
-
-  // Tier-0 shelter -> must refuse
-  const tier0 = await hub.issueCallbackToken({
-    shelterId: "railway-camp",
-    guardianLabel: "Meera",
-    expectedVersion: hub.getPublicState().version,
-  });
-  assert.equal(tier0.ok, false);
-
-  // Tier-3 shelter -> must succeed
-  const tier3 = await hub.issueCallbackToken({
+  // After Stage 1 only (before Stage 2 family-secret challenge) -> must refuse!
+  const beforeChallenge = await hub.issueCallbackToken({
     shelterId: "st-jude-gym",
     guardianLabel: "Meera",
     expectedVersion: hub.getPublicState().version,
   });
-  assert.equal(tier3.ok, true);
-  assert.equal(tier3.receipt.matchTier, 3);
-  assert.equal(tier3.receipt.piiExposedToShelter, false);
+  assert.equal(beforeChallenge.ok, false);
+
+  // Non-candidate shelters -> must refuse
+  const lowOverlap = await hub.issueCallbackToken({
+    shelterId: "district-triage",
+    guardianLabel: "Meera",
+    expectedVersion: hub.getPublicState().version,
+  });
+  assert.equal(lowOverlap.ok, false);
+
+  const noCandidate = await hub.issueCallbackToken({
+    shelterId: "railway-camp",
+    guardianLabel: "Meera",
+    expectedVersion: hub.getPublicState().version,
+  });
+  assert.equal(noCandidate.ok, false);
+
+  // Complete Stage 2 challenge -> now Stage 3 hold succeeds with ES256 JWS
+  const verified = await hub.verifyFamilyChallenge("st-jude-gym");
+  assert.equal(verified.ok, true);
+
+  const hold = await hub.issueCallbackToken({
+    shelterId: "st-jude-gym",
+    guardianLabel: "Meera",
+    expectedVersion: hub.getPublicState().version,
+  });
+  assert.equal(hold.ok, true);
+  assert.equal(hold.receipt.directPiiExposed, false);
+  assert.ok(hold.receipt.jws.split(".").length === 3);
 });

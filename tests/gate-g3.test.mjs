@@ -1,5 +1,5 @@
-// Gate G3 Deep Boundary, Security, Dialog, Rate-Limit Reset, and Secret-Scan Tests.
-// Combined with gate-g1 and gate-g2, yields 55+ automated verification tests.
+// Gate G3 Deep Boundary, Cryptography (ES256 JWS), Abusive-Requester Defense,
+// Edge Worker Rate-Limit/Lock, and Secret-Scan Tests.
 
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -9,11 +9,12 @@ import path from "node:path";
 import { ShelterData as GymData } from "../sites/shelter-gym/shelter-data.js";
 import { ShelterEngine as GymEngine } from "../sites/shelter-gym/shelter-engine.js";
 import { HubCore } from "../sites/hub/engine/hub-core.js";
+import { EdgeRateGuard } from "../edge/rate-limit-worker.js";
 import { parseRosterCsv } from "../packages/shelter-kit/generate-shelter.mjs";
 
 const repoRoot = path.resolve(import.meta.dirname, "..");
 
-// 1. Hand-calculated scoring boundary tests (0, 35, 60, 85 thresholds)
+// 1. Hand-calculated shelter scoring boundary tests
 const syntheticSingleRoster = [
   {
     intakeRef: "BND-001",
@@ -30,18 +31,18 @@ const syntheticSingleRoster = [
 ];
 
 const scoreCases = [
-  { name: "0 pts (no match) -> Tier 0", q: { ageBand: "0-3", clothingColor: "blue" }, tier: 0, hasToken: false },
-  { name: "15 pts (zone only + wrong color) -> Tier 0", q: { lastSeenZone: "sector-4", clothingColor: "blue" }, tier: 0, hasToken: false },
-  { name: "20 pts (lang only + wrong color) -> Tier 0", q: { language: "kannada", clothingColor: "blue" }, tier: 0, hasToken: false },
-  { name: "30 pts (color only + wrong age) -> Tier 0", q: { clothingColor: "red", ageBand: "0-3" }, tier: 0, hasToken: false },
-  { name: "35 pts (age only + wrong color) -> Tier 1", q: { ageBand: "7-9", clothingColor: "blue" }, tier: 1, hasToken: false },
-  { name: "50 pts (color+lang) -> Tier 1", q: { clothingColor: "red", language: "kannada" }, tier: 1, hasToken: false },
-  { name: "55 pts (age+lang) -> Tier 1", q: { ageBand: "7-9", language: "kannada" }, tier: 1, hasToken: false },
-  { name: "65 pts (age+color) -> Tier 2", q: { ageBand: "7-9", clothingColor: "red" }, tier: 2, hasToken: true },
-  { name: "80 pts (age+color+zone) -> Tier 2", q: { ageBand: "7-9", clothingColor: "red", lastSeenZone: "sector-4" }, tier: 2, hasToken: true },
-  { name: "85 pts (age+color+lang) -> Tier 3", q: { ageBand: "7-9", clothingColor: "red", language: "kannada" }, tier: 3, hasToken: true },
-  { name: "100 pts (age+color+lang+zone) -> Tier 3", q: { ageBand: "7-9", clothingColor: "red", language: "kannada", lastSeenZone: "sector-4" }, tier: 3, hasToken: true },
-  { name: "110 pts (all 5 incl initial) -> Tier 3", q: { ageBand: "7-9", clothingColor: "red", language: "kannada", lastSeenZone: "sector-4", firstInitial: "a" }, tier: 3, hasToken: true },
+  { name: "0 pts (no match) -> bucket 0", q: { ageBand: "0-3", clothingColor: "blue" }, tier: 0, hasToken: false },
+  { name: "15 pts (zone only + wrong color) -> bucket 0", q: { lastSeenZone: "sector-4", clothingColor: "blue" }, tier: 0, hasToken: false },
+  { name: "20 pts (lang only + wrong color) -> bucket 0", q: { language: "kannada", clothingColor: "blue" }, tier: 0, hasToken: false },
+  { name: "30 pts (color only + wrong age) -> bucket 0", q: { clothingColor: "red", ageBand: "0-3" }, tier: 0, hasToken: false },
+  { name: "35 pts (age only + wrong color) -> bucket 1", q: { ageBand: "7-9", clothingColor: "blue" }, tier: 1, hasToken: false },
+  { name: "50 pts (color+lang) -> bucket 1", q: { clothingColor: "red", language: "kannada" }, tier: 1, hasToken: false },
+  { name: "55 pts (age+lang) -> bucket 1", q: { ageBand: "7-9", language: "kannada" }, tier: 1, hasToken: false },
+  { name: "65 pts (age+color) -> bucket 2", q: { ageBand: "7-9", clothingColor: "red" }, tier: 2, hasToken: true },
+  { name: "80 pts (age+color+zone) -> bucket 2", q: { ageBand: "7-9", clothingColor: "red", lastSeenZone: "sector-4" }, tier: 2, hasToken: true },
+  { name: "85 pts (age+color+lang) -> bucket 3", q: { ageBand: "7-9", clothingColor: "red", language: "kannada" }, tier: 3, hasToken: true },
+  { name: "100 pts (age+color+lang+zone) -> bucket 3", q: { ageBand: "7-9", clothingColor: "red", language: "kannada", lastSeenZone: "sector-4" }, tier: 3, hasToken: true },
+  { name: "110 pts (all 5 incl initial) -> bucket 3", q: { ageBand: "7-9", clothingColor: "red", language: "kannada", lastSeenZone: "sector-4", firstInitial: "a" }, tier: 3, hasToken: true },
 ];
 
 for (const sc of scoreCases) {
@@ -66,12 +67,108 @@ test("Anti-enumeration: rate limit resets cleanly after 60-second sliding window
   assert.equal(blocked.ok, false);
   assert.equal(blocked.code, "RATE_LIMIT_EXCEEDED");
 
-  // At t0 + 61,000ms, the earliest timestamp has expired
   const recovered = await eng.evaluateBlindMatch({ ageBand: "7-9", clothingColor: "blue" }, t0 + 61_000);
   assert.equal(recovered.ok, true);
 });
 
-// 3. HubCore input validation refusals (every field)
+// 3. Stage-2 Abusive-Requester Defense & WebCrypto ECDSA P-256 (ES256) JWS Verification + Tamper Tests
+test("Abusive-requester defense: wrong family secret fails Stage-2 challenge and blocks hold", async () => {
+  const hub = new HubCore();
+  await hub.runBlindShelterScan();
+
+  const attack = await hub.verifyFamilyChallenge("st-jude-gym", "wrong-guess");
+  assert.equal(attack.ok, false);
+  assert.equal(attack.blocked, true);
+  assert.equal(attack.code, "CHALLENGE_PROOF_MISMATCH");
+  assert.equal(hub.getPublicState().blockedAbusiveChallenges, 1);
+
+  const holdAttempt = await hub.issueCallbackToken({
+    shelterId: "st-jude-gym",
+    guardianLabel: "Unauthorized Caller",
+    expectedVersion: hub.getPublicState().version,
+  });
+  assert.equal(holdAttempt.ok, false);
+});
+
+test("Stage-2 challenge rejects empty family secret cleanly", async () => {
+  const hub = new HubCore();
+  await hub.runBlindShelterScan();
+  const empty = await hub.verifyFamilyChallenge("st-jude-gym", "   ");
+  assert.equal(empty.ok, false);
+  assert.equal(empty.field, "familySecret");
+});
+
+test("Stage-2 challenge rejects shelter without pending challenge", async () => {
+  const hub = new HubCore();
+  await hub.runBlindShelterScan();
+  const res = await hub.verifyFamilyChallenge("railway-camp", "sonu");
+  assert.equal(res.ok, false);
+  assert.equal(res.field, "shelterId");
+});
+
+test("WebCrypto ES256 JWS: authentic pass verifies valid and 1-byte payload tamper fails verification", async () => {
+  const hub = new HubCore();
+  await hub.runBlindShelterScan();
+  await hub.verifyFamilyChallenge("st-jude-gym");
+  const cb = await hub.issueCallbackToken({
+    shelterId: "st-jude-gym",
+    guardianLabel: "Meera",
+    expectedVersion: hub.getPublicState().version,
+  });
+  assert.equal(cb.ok, true);
+
+  // Authentic JWS -> valid
+  const authentic = await HubCore.verifyJws(cb.receipt.jws, cb.receipt.publicJwk);
+  assert.equal(authentic.valid, true);
+  assert.equal(authentic.payload.shelterId, "st-jude-gym");
+
+  // 1-byte payload tamper -> invalid
+  const parts = cb.receipt.jws.split(".");
+  const mutatedPayload = parts[1].slice(0, -2) + (parts[1].endsWith("AA") ? "BB" : "AA");
+  const tampered = await HubCore.verifyJws(`${parts[0]}.${mutatedPayload}.${parts[2]}`, cb.receipt.publicJwk);
+  assert.equal(tampered.valid, false);
+});
+
+test("WebCrypto ES256 JWS: malformed token string is rejected safely", async () => {
+  const hub = new HubCore();
+  const { publicJwk } = await hub.signJws({ test: true });
+  const bad = await HubCore.verifyJws("not-a-valid-jws", publicJwk);
+  assert.equal(bad.valid, false);
+});
+
+// 4. Optional Production Edge Worker (EdgeRateGuard) Server-Side Enforcement Tests
+test("EdgeRateGuard: enforces 6 req/min per IP and resets after 60s window", () => {
+  const guard = new EdgeRateGuard(6, 60_000);
+  const t0 = 1_700_000_000_000;
+  for (let i = 0; i < 6; i += 1) {
+    assert.equal(guard.checkIpRate("203.0.113.10", t0 + i * 1000).allowed, true);
+  }
+  const denied = guard.checkIpRate("203.0.113.10", t0 + 10_000);
+  assert.equal(denied.allowed, false);
+  assert.ok(denied.retryAfterSec > 0);
+
+  // Different IP is unaffected
+  assert.equal(guard.checkIpRate("203.0.113.11", t0 + 10_000).allowed, true);
+
+  // Original IP recovers after 60s
+  assert.equal(guard.checkIpRate("203.0.113.10", t0 + 61_000).allowed, true);
+});
+
+test("EdgeRateGuard: prevents concurrent duplicate 30-minute hold locks on same matchToken", () => {
+  const guard = new EdgeRateGuard();
+  const t0 = 1_700_000_000_000;
+  const first = guard.acquireHoldLock("LL-ST-JUDE-GYM-ABCD1234", "Meera", t0);
+  assert.equal(first.ok, true);
+
+  const duplicate = guard.acquireHoldLock("LL-ST-JUDE-GYM-ABCD1234", "Impostor", t0 + 60_000);
+  assert.equal(duplicate.ok, false);
+
+  // After 30 minutes, lock expires cleanly
+  const expired = guard.acquireHoldLock("LL-ST-JUDE-GYM-ABCD1234", "Meera", t0 + 31 * 60_000);
+  assert.equal(expired.ok, true);
+});
+
+// 5. HubCore input validation refusals (every field)
 const invalidProfileCases = [
   { field: "guardianLabel", input: { guardianLabel: "A" } },
   { field: "guardianLabel", input: { guardianLabel: "x".repeat(65) } },
@@ -92,10 +189,11 @@ for (const c of invalidProfileCases) {
   });
 }
 
-// 4. HubCore callback dispatch validation refusals
+// 6. HubCore callback dispatch validation refusals
 test("HubCore: refuses callback hold with stale older expectedVersion", async () => {
   const hub = new HubCore();
   await hub.runBlindShelterScan();
+  await hub.verifyFamilyChallenge("st-jude-gym");
   const res = await hub.issueCallbackToken({
     shelterId: "st-jude-gym",
     guardianLabel: "Meera",
@@ -108,6 +206,7 @@ test("HubCore: refuses callback hold with stale older expectedVersion", async ()
 test("HubCore: refuses callback hold with stale newer expectedVersion", async () => {
   const hub = new HubCore();
   await hub.runBlindShelterScan();
+  await hub.verifyFamilyChallenge("st-jude-gym");
   const res = await hub.issueCallbackToken({
     shelterId: "st-jude-gym",
     guardianLabel: "Meera",
@@ -120,6 +219,7 @@ test("HubCore: refuses callback hold with stale newer expectedVersion", async ()
 test("HubCore: refuses callback hold with unknown shelterId", async () => {
   const hub = new HubCore();
   await hub.runBlindShelterScan();
+  await hub.verifyFamilyChallenge("st-jude-gym");
   const res = await hub.issueCallbackToken({
     shelterId: "unknown-shelter",
     guardianLabel: "Meera",
@@ -132,6 +232,7 @@ test("HubCore: refuses callback hold with unknown shelterId", async () => {
 test("HubCore: refuses callback hold with short guardianLabel", async () => {
   const hub = new HubCore();
   await hub.runBlindShelterScan();
+  await hub.verifyFamilyChallenge("st-jude-gym");
   const res = await hub.issueCallbackToken({
     shelterId: "st-jude-gym",
     guardianLabel: "M",
@@ -164,7 +265,7 @@ test("HubCore: simulateEnumerationAttack increments blocked counter and logs ref
   assert.equal(hub.wireLog.length, 1);
 });
 
-// 5. ShelterEngine callback hold boundary refusals
+// 7. ShelterEngine callback hold boundary refusals
 test("ShelterEngine: rejects forged matchToken from another shelter", async () => {
   const eng = new GymEngine(GymData.PRIVATE_ROSTER, GymData.SITE_INFO);
   const res = await eng.placeCallbackHold({
@@ -187,7 +288,7 @@ test("ShelterEngine: rejects empty guardianLabel on callback hold", async () => 
   assert.equal(res.field, "guardianLabel");
 });
 
-// 6. Shelter Kit edge cases
+// 8. Shelter Kit edge cases
 test("Shelter Kit CSV parser returns empty array for header-only CSV", () => {
   assert.deepEqual(parseRosterCsv("intakeRef,ageBand,exactAge"), []);
 });
@@ -200,7 +301,7 @@ test("Shelter Kit CSV parser sanitizes invalid ageBand/color to safe defaults", 
   assert.equal(rows[0].foundZone, "sector-4");
 });
 
-// 7. Repository-wide secret & AI-attribution hygiene tests across all 5 origins
+// 9. Repository-wide secret hygiene & manifest integrity across all 5 origins
 const SITE_DIRS = [
   "sites/hub",
   "sites/shelter-gym",

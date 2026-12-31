@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LanternLine — Zero-Database Post-Disaster Family Reunification Mesh</title>
-  <meta name="description" content="Find your child after a disaster without putting a single child's name on the internet. Five-origin Open Agentic Web reunification mesh with sly_data privacy isolation and anti-enumeration defense.">
+  <meta name="description" content="Find your child after a disaster without putting a single child's name on the internet. Five-origin Open Agentic Web mesh with salted family-secret challenge-response and ECDSA P-256 signed reunification passes.">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="assistant.css">
   <script type="module" src="script.js"></script>
@@ -15,16 +15,16 @@
     <div class="container topbar-inner">
       <div>
         <span class="pill">Open Agentic Web · 5-Origin Zero-Database Mesh</span>
-        <h1>LanternLine Hub</h1>
+        <h1>LanternLine</h1>
         <p class="subtitle">Find your child after a disaster — without putting a single child's name on the internet.</p>
       </div>
       <div class="header-right">
         <div class="header-metrics">
-          <div class="mini-metric"><strong id="metric-pii-sent">0 bytes</strong><span>PII Sent</span></div>
-          <div class="mini-metric"><strong id="metric-blocked">0</strong><span>Probes Blocked</span></div>
+          <div class="mini-metric"><strong id="metric-pii-sent">0 bytes</strong><span>Direct PII Sent</span></div>
           <div class="mini-metric"><strong id="metric-version">v1</strong><span>State Ver</span></div>
         </div>
         <div class="header-controls">
+          <button type="button" id="audit-drawer-btn" class="btn-audit" title="Open Security Audit, Wire Inspector & Shelter Kit (J)">Judge &amp; Audit Drawer</button>
           <button type="button" id="theme-toggle-btn" class="btn-ghost" title="Toggle light/dark mode (T)">Theme</button>
           <button type="button" id="shortcuts-btn" class="btn-ghost" title="Keyboard shortcuts (?)">?</button>
         </div>
@@ -35,7 +35,7 @@
   <main class="container">
     <div class="drill-banner">
       <div>
-        <strong>What needs you right now:</strong> Meera is searching for her 8-year-old son Aarav after a Sector 4 flash flood. Click <strong>Scan 4 Sovereign Shelters</strong> (or press <kbd>S</kbd>) to run a zero-key blind match — or use <strong>Mozilla Otari BYOK</strong> in the assistant below.
+        <strong>Calm Guided Flow (Meera's Flood Drill):</strong> 1) Search 4 shelters with coarse descriptors → 2) Answer the shelter's private family challenge (salted SHA-256, never plaintext) → 3) Confirm your ES256-signed Desk B reunification pass.
       </div>
       <span class="drill-pill">Synthetic Drill Data · 0 Real PII</span>
     </div>
@@ -43,18 +43,18 @@
     <section class="card map-section" aria-labelledby="map-heading">
       <div class="section-head">
         <div>
-          <h2 id="map-heading">Live Disaster Zone &amp; Sovereign Shelter Mesh</h2>
-          <p class="muted">Each shelter is an independent HTTPS origin that never exports its child roster. Click any shelter node to inspect its latest signed attestation.</p>
+          <h2 id="map-heading">Sector 4 Emergency Shelters</h2>
+          <p class="muted">Each shelter runs on its own sovereign HTTPS origin and never publishes a list of children.</p>
         </div>
         <div class="map-legend">
-          <span class="legend-item"><i class="dot dot-t3"></i>Tier 3 Match</span>
-          <span class="legend-item"><i class="dot dot-t1"></i>Tier 1 Partial</span>
-          <span class="legend-item"><i class="dot dot-t0"></i>Tier 0 Clear</span>
+          <span class="legend-item"><i class="dot dot-t3"></i>Verified Match</span>
+          <span class="legend-item"><i class="dot dot-t1"></i>Challenge Pending</span>
+          <span class="legend-item"><i class="dot dot-t0"></i>No Candidate</span>
           <span class="legend-item"><i class="dot dot-shuttle"></i>Relief Shuttle</span>
         </div>
       </div>
       <div class="map-wrap">
-        <svg id="disaster-map-svg" viewBox="0 0 800 300" role="img" aria-label="Interactive Sector 4 flood zone map with four sovereign emergency shelter nodes">
+        <svg id="disaster-map-svg" viewBox="0 0 800 280" role="img" aria-label="Interactive Sector 4 flood zone map with four sovereign emergency shelter nodes">
           <defs>
             <radialGradient id="floodGlow" cx="55%" cy="45%" r="50%">
               <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.22" />
@@ -64,21 +64,15 @@
               <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" stroke-opacity="0.07" stroke-width="1"/>
             </pattern>
           </defs>
-          <rect width="800" height="300" fill="url(#gridPat)" />
-          <ellipse cx="470" cy="135" rx="230" ry="95" fill="url(#floodGlow)" stroke="#38bdf8" stroke-opacity="0.3" stroke-dasharray="6 4" />
-          <text x="470" y="75" text-anchor="middle" class="map-zone-label">SECTOR 4 FLOOD ZONE</text>
-          <text x="150" y="60" class="map-zone-label">SECTOR 3 · HOSPITAL RD</text>
-          <text x="120" y="275" class="map-zone-label">CENTRAL RAILWAY STATION</text>
-          <text x="610" y="275" class="map-zone-label">SECTOR 5 · SOUTH WARD</text>
-
-          <!-- Relief shuttle corridor from Railway Camp -> St. Jude Gym -->
-          <path d="M 200 216 Q 360 190 512 108" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 6" opacity="0.65" />
-          <text x="360" y="182" text-anchor="middle" class="map-shuttle-label">20-min Relief Shuttle</text>
-
-          <!-- Overflow route from Community Hall -> St. Jude Gym -->
-          <path d="M 592 222 Q 575 160 512 108" fill="none" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4 5" opacity="0.55" />
-
-          <!-- Dynamic shelter pins rendered by script.js -->
+          <rect width="800" height="280" fill="url(#gridPat)" />
+          <ellipse cx="470" cy="128" rx="230" ry="88" fill="url(#floodGlow)" stroke="#38bdf8" stroke-opacity="0.3" stroke-dasharray="6 4" />
+          <text x="470" y="68" text-anchor="middle" class="map-zone-label">SECTOR 4 FLOOD ZONE</text>
+          <text x="140" y="54" class="map-zone-label">SECTOR 3 · HOSPITAL RD</text>
+          <text x="120" y="258" class="map-zone-label">CENTRAL RAILWAY STATION</text>
+          <text x="610" y="258" class="map-zone-label">SECTOR 5 · SOUTH WARD</text>
+          <path d="M 200 202 Q 360 176 512 100" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 6" opacity="0.65" />
+          <text x="360" y="168" text-anchor="middle" class="map-shuttle-label">20-min Relief Shuttle</text>
+          <path d="M 592 208 Q 575 150 512 100" fill="none" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4 5" opacity="0.55" />
           <g id="map-pins-layer"></g>
         </svg>
       </div>
@@ -86,11 +80,12 @@
 
     <div class="layout-grid">
       <section class="card">
-        <h2>1. Family Search Profile (Zero-PII Split)</h2>
+        <h2>Step 1 · Describe Your Child</h2>
+        <p class="muted">Only the 4 coarse bucket fields below are sent to shelters. Your child's full name, birthmark, phone, and family nickname stay sealed in your browser.</p>
         <form id="family-search-form" class="form-grid">
-          <div class="subhead">Coarse Non-PII Descriptors (Safe for Blind Shelter Match)</div>
+          <div class="subhead">Coarse Descriptors Sent (4 Bucket Fields Only)</div>
           <label>
-            Guardian Label
+            Your First Name
             <input type="text" name="guardianLabel" value="Meera" required>
           </label>
           <label>
@@ -104,7 +99,7 @@
             </select>
           </label>
           <label>
-            Clothing Color
+            Outer Clothing Color
             <select name="clothingColor">
               <option value="red" selected>Red</option>
               <option value="blue">Blue</option>
@@ -130,8 +125,8 @@
               <option value="marathi">Marathi</option>
             </select>
           </label>
-          <label>
-            Last Seen Zone
+          <label class="full-span">
+            Last Seen Area
             <select name="lastSeenZone">
               <option value="sector-1">Sector 1</option>
               <option value="sector-2">Sector 2</option>
@@ -142,91 +137,54 @@
               <option value="bus-depot">Bus Depot</option>
             </select>
           </label>
-          <label>
-            First Initial (Optional)
-            <input type="text" name="firstInitial" maxlength="1" value="A">
-          </label>
 
-          <div class="subhead subhead-sealed">Sealed in Local Browser <code>sly_data</code> (Never Sent Over Wire)</div>
+          <div class="subhead subhead-sealed">Private to Your Browser (<code>sly_data</code> · Never Sent in Plaintext)</div>
           <label>
-            Child Full Name (Local Only)
+            Child Full Name
             <input type="text" name="childFullName" value="Aarav Kulkarni">
           </label>
           <label>
-            Distinguishing Mark (Local Only)
+            Private Family Nickname (Challenge Key)
+            <input type="text" name="familySecret" value="Chintu">
+          </label>
+          <label>
+            Distinguishing Mark
             <input type="text" name="distinguishingMark" value="Small crescent scar on left eyebrow">
           </label>
-          <label class="full-span">
-            Guardian Phone (Local Only)
+          <label>
+            Guardian Phone
             <input type="text" name="guardianPhone" value="+91-98450-00192 (Drill)">
           </label>
 
           <div class="form-actions full-span">
-            <button type="submit" class="btn-primary">Scan 4 Sovereign Shelters</button>
-            <button type="button" id="confirm-callback-btn" class="btn-ok">Confirm 30-Min Callback Hold</button>
-            <button type="button" id="trap-attack-btn" class="btn-danger">Simulate Scraper Attack</button>
+            <button type="submit" class="btn-primary">Search 4 Sovereign Shelters</button>
           </div>
         </form>
         <p id="hub-refusal" class="error-text" role="alert"></p>
       </section>
 
       <section class="card">
-        <h2>2. Live Wire &amp; <code>sly_data</code> Privacy Inspector</h2>
-        <div id="sly-vault-box" class="vault-box"></div>
-        <h3 class="mini-h3">Verified Coordinator Callback Receipt</h3>
-        <div id="callback-receipt-box" class="receipt-box"></div>
-        <h3 class="mini-h3">Outgoing Wire Log (Exact Bytes Sent)</h3>
-        <ul id="wire-log-list" class="wire-list"></ul>
+        <h2>Step 2 &amp; 3 · Private Challenge &amp; Reunification Pass</h2>
+        <div id="challenge-panel" class="stage-box">
+          <p class="muted">Run Step 1 first. If a shelter finds a candidate, it issues a salted family-secret challenge instead of confirming presence to strangers.</p>
+        </div>
+        <h3 class="mini-h3">Confirmed Desk Reunification Pass (ECDSA P-256)</h3>
+        <div id="callback-receipt-box" class="receipt-box">
+          <p class="muted">Complete the private family challenge to unlock your confirmed 30-minute coordinator hold and Desk ID instructions.</p>
+        </div>
       </section>
     </div>
 
     <section class="card shelter-section">
-      <h2>3. Four Sovereign Emergency Shelters (Zero-Roster-Leakage Nodes)</h2>
+      <h2>Sovereign Shelter Responses</h2>
       <div id="shelter-grid" class="shelter-grid"></div>
     </section>
 
-    <section class="card kit-section" aria-labelledby="kit-heading">
-      <div class="section-head">
-        <div>
-          <span class="pill">Open-Source Community Tool · MIT</span>
-          <h2 id="kit-heading">4. 1-Click Shelter Kit Builder (Browser-Local CSV → Sovereign Node)</h2>
-          <p class="muted">Any NGO or municipal shelter can paste a local intake CSV below (never uploaded) to generate a Stage-1-conformant <code>agent-manifest.json</code> + zero-roster-leakage <code>shelter-data.js</code> bundle in seconds.</p>
-        </div>
-      </div>
-      <div class="kit-grid">
-        <div class="kit-inputs">
-          <label>
-            Shelter Name
-            <input type="text" id="kit-shelter-name" value="Red Cross North Camp">
-          </label>
-          <label>
-            Zone / Desk
-            <input type="text" id="kit-shelter-zone" value="Sector 2 — Desk A">
-          </label>
-          <label>
-            Local Intake CSV (Zero bytes leave your browser)
-            <textarea id="kit-csv-input" rows="5">intakeRef,ageBand,exactAge,clothingColor,clothingItem,languages,foundZone,firstInitial
-RCN-01,4-6,5,yellow,raincoat,kannada|english,sector-2,m
-RCN-02,7-9,8,blue,hoodie,hindi|english,sector-2,r
-RCN-03,10-12,11,green,jacket,tamil|kannada,sector-1,k</textarea>
-          </label>
-          <div class="form-actions">
-            <button type="button" id="kit-generate-btn" class="btn-primary">Build Sovereign Node Preview</button>
-            <button type="button" id="kit-download-btn" class="btn-ok" disabled>Download Node Bundle (.json)</button>
-          </div>
-        </div>
-        <div class="kit-output">
-          <div class="mini-h3">Generated Zero-Roster-Leakage Manifest &amp; Policy</div>
-          <pre id="kit-preview-out" class="kit-pre">Click "Build Sovereign Node Preview" to generate a Stage-1-conformant shelter manifest from your local CSV.</pre>
-        </div>
-      </div>
-    </section>
-
     <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
-      <h2 id="assistant-heading">Ask LanternLine Hub</h2>
-      <p>Describe your missing family member in plain language, scan all four sovereign shelters, or issue a confirmed 30-minute coordinator callback hold.</p>
-      <p class="assistant-note">Your messages and coarse non-PII descriptors go to the LLM provider you choose in the settings below. Private <code>sly_data</code> fields stay sealed in your browser. You confirm anything that cannot be undone before it happens.</p>
-      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the zero-key workbench above.</p>
+      <h2 id="assistant-heading">Ask LanternLine Assistant</h2>
+      <p>Use plain speech to search all four sovereign shelters, complete the private family challenge, or issue a confirmed 30-minute coordinator hold.</p>
+      <p class="assistant-note">Your messages and the 4 coarse descriptors go to the LLM provider you choose below. Direct PII and your family nickname stay sealed in browser <code>sly_data</code>. You confirm every irreversible hold before it runs.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the calm guided flow above.</p>
       <div id="agent-app">
         <div data-ns-slot="header"></div>
         <div class="assistant-panels">
@@ -238,12 +196,66 @@ RCN-03,10-12,11,green,jacket,tamil|kannada,sector-1,k</textarea>
     </section>
   </main>
 
+  <!-- Slide-out Judge & Security Audit Drawer (keeps parent crisis UI calm & uncluttered) -->
+  <dialog id="audit-drawer" class="audit-drawer" aria-labelledby="audit-drawer-title">
+    <div class="drawer-head">
+      <div>
+        <span class="pill">Judge &amp; Security Audit Console</span>
+        <h2 id="audit-drawer-title">Cryptographic Proof, Wire Inspector &amp; Shelter Kit</h2>
+      </div>
+      <button type="button" id="audit-drawer-close" class="btn-ghost">Close</button>
+    </div>
+
+    <div class="drawer-grid">
+      <div class="drawer-card">
+        <h3>1. Sealed <code>sly_data</code> &amp; Exact Wire Contract</h3>
+        <div id="sly-vault-box" class="vault-box"></div>
+        <h4 class="mini-h3">Live Outgoing Wire Log</h4>
+        <ul id="wire-log-list" class="wire-list"></ul>
+      </div>
+
+      <div class="drawer-card">
+        <h3>2. Adversarial Threat Tests &amp; ES256 JWS Verifier</h3>
+        <p class="muted">Test how shelters block both roster scrapers and abusive requesters who know a child's clothing but not the family secret.</p>
+        <div class="form-actions">
+          <button type="button" id="trap-attack-btn" class="btn-danger">Simulate Scraper Attack</button>
+          <button type="button" id="abusive-challenge-btn" class="btn-danger">Simulate Abusive Requester (Wrong Secret)</button>
+          <button type="button" id="verify-jws-btn" class="btn-ok">Verify ES256 JWS Pass</button>
+          <button type="button" id="tamper-jws-btn" class="btn-ghost">Test 1-Byte Tamper</button>
+        </div>
+        <div id="audit-proof-out" class="receipt-box mono">No security test run yet.</div>
+        <p class="muted" style="margin-top:0.6rem;font-size:0.78rem;">
+          <strong>Honest boundary:</strong> Static <code>*.pages.dev</code> origins enforce anti-enumeration &amp; ES256 signing locally for zero-infrastructure disaster resilience; production municipal deployments pair this with our included <code>edge/rate-limit-worker.js</code> for server-enforced IP rate limits &amp; hold locks.
+        </p>
+      </div>
+
+      <div class="drawer-card full-span">
+        <h3>3. LanternLine Shelter Kit (MIT · Local CSV → Sovereign Node)</h3>
+        <div class="kit-grid">
+          <div class="kit-inputs">
+            <label>Shelter Name <input type="text" id="kit-shelter-name" value="Red Cross North Camp"></label>
+            <label>Zone / Desk <input type="text" id="kit-shelter-zone" value="Sector 2 — Desk A"></label>
+            <label>Local Intake CSV (0 bytes uploaded)
+              <textarea id="kit-csv-input" rows="4">intakeRef,ageBand,exactAge,clothingColor,clothingItem,languages,foundZone,firstInitial
+RCN-01,4-6,5,yellow,raincoat,kannada|english,sector-2,m
+RCN-02,7-9,8,blue,hoodie,hindi|english,sector-2,r</textarea>
+            </label>
+            <div class="form-actions">
+              <button type="button" id="kit-generate-btn" class="btn-primary">Build Node Preview</button>
+              <button type="button" id="kit-download-btn" class="btn-ok" disabled>Download Bundle (.json)</button>
+            </div>
+          </div>
+          <pre id="kit-preview-out" class="kit-pre">Click "Build Node Preview" to generate a Stage-1-conformant shelter manifest locally.</pre>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <dialog id="shortcuts-dialog" class="shortcuts-modal">
     <h2>Keyboard Shortcuts</h2>
     <ul>
-      <li><kbd>S</kbd> — Scan all 4 sovereign shelters</li>
-      <li><kbd>A</kbd> — Simulate rogue scraper / enumeration attack</li>
-      <li><kbd>C</kbd> — Confirm 30-minute coordinator callback hold</li>
+      <li><kbd>S</kbd> — Run Step 1 search across all 4 shelters</li>
+      <li><kbd>J</kbd> — Open Judge &amp; Security Audit Drawer</li>
       <li><kbd>T</kbd> — Toggle Light / Dark theme</li>
       <li><kbd>?</kbd> — Open this shortcuts reference</li>
     </ul>

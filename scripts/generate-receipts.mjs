@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Generates machine-readable receipts.json from real test execution, 1,000-probe
-// anti-enumeration benchmark timings, and current git HEAD commit hash.
+// anti-enumeration benchmark timings, ES256 JWS verification + tamper detection,
+// abusive-requester blocking, and current git HEAD commit hash.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -39,19 +40,26 @@ for (let i = 0; i < 1000; i += 1) {
 }
 const stressDurationMs = Number((performance.now() - tStressStart).toFixed(2));
 
-// 3. Real end-to-end 4-shelter blind scan + callback hold timing
+// 3. Real end-to-end 3-stage reunification loop + ES256 JWS verify + tamper test + abusive requester test
 const hub = new HubCore();
 const tLoopStart = performance.now();
 const scan = await hub.runBlindShelterScan();
+const abusiveAttempt = await hub.verifyFamilyChallenge("st-jude-gym", "wrong-secret");
+const challenge = await hub.verifyFamilyChallenge("st-jude-gym");
 const cb = await hub.issueCallbackToken({
   shelterId: "st-jude-gym",
   guardianLabel: "Meera",
   expectedVersion: hub.getPublicState().version,
 });
+const jwsAuthentic = await HubCore.verifyJws(cb.receipt.jws, cb.receipt.publicJwk);
+const parts = cb.receipt.jws.split(".");
+const mutated = `${parts[0]}.${parts[1].slice(0, -2)}${parts[1].endsWith("AA") ? "BB" : "AA"}.${parts[2]}`;
+const jwsTampered = await HubCore.verifyJws(mutated, cb.receipt.publicJwk);
 const loopDurationMs = Number((performance.now() - tLoopStart).toFixed(2));
 
 const receipts = {
   project: "LanternLine",
+  protocol: "Two-Stage Blind Filter + Salted SHA-256 Family-Secret Challenge + WebCrypto ECDSA P-256 (ES256) JWS Callback Pass",
   generatedAt: new Date().toISOString(),
   gitCommit: gitHead,
   originsDeployed: 5,
@@ -71,14 +79,18 @@ const receipts = {
   },
   endToEndReunificationLoop: {
     sheltersScanned: scan.scannedCount,
-    piiBytesSentOverWire: scan.piiBytesSentOverWire,
-    matchTierFound: scan.results.find((r) => r.shelterId === "st-jude-gym")?.matchTier ?? 0,
-    callbackConfirmed: cb.ok,
+    directPiiBytesSentOverWire: scan.directPiiBytesSentOverWire,
+    coarseWireFields: scan.coarseWireFields,
+    abusiveWrongSecretBlocked: abusiveAttempt.blocked === true,
+    stage2VerifiedMatch: challenge.ok === true,
+    callbackConfirmed: cb.ok === true,
+    es256JwsAuthenticVerified: jwsAuthentic.valid === true,
+    es256JwsOneByteTamperRejected: jwsTampered.valid === false,
     durationMs: loopDurationMs,
   },
   conformanceStatus: {
     localGatePassed: "5/5 origins PASS (check_site.mjs --local-site --scripted-only)",
-    liveHttpsPendingVerification: true,
+    liveHttpsVerification: "Run node conformance/check_site.mjs <url> --scripted-only on all 5 production Cloudflare Pages URLs",
   },
 };
 

@@ -1,4 +1,4 @@
-// LanternLine Hub UI controller — single source of truth shared with site-actions.js.
+// LanternLine Hub UI controller — Calm Parent Crisis UI + Slide-Out Judge & Security Audit Drawer.
 import { HubCore } from "./engine/hub-core.js";
 
 class HubPage {
@@ -29,9 +29,21 @@ class HubPage {
     return res;
   }
 
+  async verifyFamilyChallenge(shelterId, secretOverride = null) {
+    this.clearRefusal();
+    const res = await this.core.verifyFamilyChallenge(shelterId, secretOverride);
+    if (!res.ok) {
+      const refEl = document.querySelector("#hub-refusal");
+      if (refEl) refEl.textContent = res.reason;
+    }
+    this.render();
+    return res;
+  }
+
   async simulateAttack() {
     this.clearRefusal();
     const res = await this.core.simulateEnumerationAttack();
+    this.setAuditOutput(`BLOCKED SCRAPER PROBE (${res.code}): ${res.reason}`);
     this.render();
     return res;
   }
@@ -50,6 +62,11 @@ class HubPage {
   clearRefusal() {
     const el = document.querySelector("#hub-refusal");
     if (el) el.textContent = "";
+  }
+
+  setAuditOutput(text) {
+    const el = document.querySelector("#audit-proof-out");
+    if (el) el.textContent = text;
   }
 
   buildKitBundleFromInputs() {
@@ -95,10 +112,10 @@ class HubPage {
           clothingColor: fd.get("clothingColor"),
           language: fd.get("language"),
           lastSeenZone: fd.get("lastSeenZone"),
-          firstInitial: fd.get("firstInitial"),
           childFullName: fd.get("childFullName"),
           distinguishingMark: fd.get("distinguishingMark"),
           guardianPhone: fd.get("guardianPhone"),
+          familySecret: fd.get("familySecret"),
         });
         if (!saved.ok) {
           const refEl = document.querySelector("#hub-refusal");
@@ -109,25 +126,49 @@ class HubPage {
       });
     }
 
+    const auditDrawer = document.querySelector("#audit-drawer");
+    document.querySelector("#audit-drawer-btn")?.addEventListener("click", () => auditDrawer?.showModal());
+    document.querySelector("#audit-drawer-close")?.addEventListener("click", () => auditDrawer?.close());
+
     document.querySelector("#trap-attack-btn")?.addEventListener("click", () => this.simulateAttack());
 
-    document.querySelector("#confirm-callback-btn")?.addEventListener("click", async () => {
-      const state = this.getState();
-      const best = state.shelters.find((s) => s.lastResult && s.lastResult.matchTier >= 2);
-      if (!best) {
-        const refEl = document.querySelector("#hub-refusal");
-        if (refEl) refEl.textContent = "Run a blind shelter scan first to obtain a Tier-2 or Tier-3 match token.";
+    document.querySelector("#abusive-challenge-btn")?.addEventListener("click", async () => {
+      if (!this.core.pendingChallenges["st-jude-gym"]) {
+        await this.runBlindShelterScan({});
+      }
+      const res = await this.verifyFamilyChallenge("st-jude-gym", "wrong-stranger-guess");
+      this.setAuditOutput(`BLOCKED ABUSIVE REQUESTER (${res.code}): ${res.reason}`);
+    });
+
+    document.querySelector("#verify-jws-btn")?.addEventListener("click", async () => {
+      const cb = this.getState().latestCallback;
+      if (!cb) {
+        this.setAuditOutput("Issue a confirmed callback pass first (Steps 1 → 2 → 3), then verify its ES256 JWS.");
         return;
       }
-      const ok = window.confirm(
-        `Confirm 30-minute coordinator callback hold at ${best.name} (${best.coordinatorDesk})?\nMatch Token: ${best.lastResult.matchToken}\nZero child PII will be sent.`
+      const check = await HubCore.verifyJws(cb.jws, cb.publicJwk);
+      this.setAuditOutput(
+        check.valid
+          ? `ES256 JWS VALID ✓ — Verified callbackCode ${check.payload.callbackCode} for ${check.payload.shelterName} using exported P-256 public JWK.`
+          : `ES256 JWS INVALID ✗ — ${check.reason || "Signature mismatch"}`,
       );
-      if (!ok) return;
-      await this.issueCallbackToken({
-        shelterId: best.shelterId,
-        guardianLabel: state.searchDraft.guardianLabel,
-        expectedVersion: state.version,
-      });
+    });
+
+    document.querySelector("#tamper-jws-btn")?.addEventListener("click", async () => {
+      const cb = this.getState().latestCallback;
+      if (!cb) {
+        this.setAuditOutput("Issue a confirmed callback pass first, then run the 1-byte tamper test.");
+        return;
+      }
+      const parts = cb.jws.split(".");
+      const tamperedPayload = parts[1].slice(0, -1) + (parts[1].endsWith("A") ? "B" : "A");
+      const tamperedJws = `${parts[0]}.${tamperedPayload}.${parts[2]}`;
+      const check = await HubCore.verifyJws(tamperedJws, cb.publicJwk);
+      this.setAuditOutput(
+        !check.valid
+          ? `1-BYTE TAMPER DETECTED ✓ — WebCrypto ECDSA P-256 rejected the modified JWS payload immediately.`
+          : `ERROR: Tampered JWS unexpectedly verified.`,
+      );
     });
 
     document.querySelector("#theme-toggle-btn")?.addEventListener("click", () => {
@@ -156,8 +197,8 @@ class HubPage {
       if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "s" || e.key === "S") {
         this.runBlindShelterScan({});
-      } else if (e.key === "a" || e.key === "A") {
-        this.simulateAttack();
+      } else if (e.key === "j" || e.key === "J") {
+        auditDrawer?.open ? auditDrawer.close() : auditDrawer?.showModal();
       } else if (e.key === "t" || e.key === "T") {
         const cur = document.documentElement.getAttribute("data-theme") || "dark";
         document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
@@ -175,9 +216,15 @@ class HubPage {
 
     for (const s of state.shelters) {
       const cx = Math.round((s.mapX / 100) * 800);
-      const cy = Math.round((s.mapY / 100) * 300);
-      const tier = s.lastResult ? s.lastResult.matchTier : -1;
-      const fill = tier >= 3 ? "#10b981" : tier >= 1 ? "#f59e0b" : tier === 0 ? "#64748b" : "#94a3b8";
+      const cy = Math.round((s.mapY / 100) * 280);
+      const st = s.lastResult ? s.lastResult.status : "IDLE";
+      const fill = st === "VERIFIED_MATCH"
+        ? "#10b981"
+        : st === "CHALLENGE_REQUIRED"
+          ? "#f59e0b"
+          : st === "LOW_OVERLAP"
+            ? "#64748b"
+            : "#94a3b8";
 
       const g = document.createElementNS(ns, "g");
       g.setAttribute("class", "map-pin");
@@ -186,11 +233,11 @@ class HubPage {
         this.render();
       });
 
-      if (tier >= 3) {
+      if (st === "VERIFIED_MATCH" || st === "CHALLENGE_REQUIRED") {
         const ring = document.createElementNS(ns, "circle");
         ring.setAttribute("cx", cx);
         ring.setAttribute("cy", cy);
-        ring.setAttribute("r", "22");
+        ring.setAttribute("r", "20");
         ring.setAttribute("fill", fill);
         ring.setAttribute("fill-opacity", "0.22");
         ring.setAttribute("stroke", fill);
@@ -201,27 +248,73 @@ class HubPage {
       const dot = document.createElementNS(ns, "circle");
       dot.setAttribute("cx", cx);
       dot.setAttribute("cy", cy);
-      dot.setAttribute("r", "10");
+      dot.setAttribute("r", "9");
       dot.setAttribute("fill", fill);
       dot.setAttribute("stroke", "#0b0f17");
       dot.setAttribute("stroke-width", "2.5");
       g.appendChild(dot);
 
       const label = document.createElementNS(ns, "text");
-      label.setAttribute("x", cx + 16);
+      label.setAttribute("x", cx + 15);
       label.setAttribute("y", cy - 2);
       label.textContent = s.name;
       g.appendChild(label);
 
       const sub = document.createElementNS(ns, "text");
-      sub.setAttribute("x", cx + 16);
+      sub.setAttribute("x", cx + 15);
       sub.setAttribute("y", cy + 12);
       sub.setAttribute("class", "pin-sub");
-      sub.textContent = tier >= 0 ? `Tier ${tier} · ${s.distanceKm} km` : `Ready · ${s.distanceKm} km`;
+      sub.textContent = st === "IDLE" ? `Ready · ${s.distanceKm} km` : `${st.replace("_", " ")} · ${s.distanceKm} km`;
       g.appendChild(sub);
 
       layer.appendChild(g);
     }
+  }
+
+  renderChallengePanel(state) {
+    const panel = document.querySelector("#challenge-panel");
+    if (!panel) return;
+    const pending = state.shelters.find((s) => s.lastResult && s.lastResult.status === "CHALLENGE_REQUIRED");
+    const verified = state.shelters.find((s) => s.lastResult && s.lastResult.status === "VERIFIED_MATCH");
+
+    if (verified) {
+      panel.innerHTML = `
+        <div class="badge badge-tier-3">STAGE 2 VERIFIED · FAMILY PROOF MATCHED</div>
+        <p><strong>${verified.name}</strong> verified your salted family-secret proof without seeing the plaintext secret.</p>
+        <p class="mono">Match Token: ${verified.lastResult.matchToken}</p>
+        <div class="form-actions">
+          <button type="button" id="inline-confirm-hold-btn" class="btn-ok">Step 3: Confirm 30-Min Coordinator Hold</button>
+        </div>
+      `;
+      document.querySelector("#inline-confirm-hold-btn")?.addEventListener("click", async () => {
+        const ok = window.confirm(
+          `Confirm ECDSA-signed 30-minute hold at ${verified.name} (${verified.coordinatorDesk})?\nMatch Token: ${verified.lastResult.matchToken}\nPhysical government ID will be verified in person at Desk before release.`
+        );
+        if (!ok) return;
+        await this.issueCallbackToken({
+          shelterId: verified.shelterId,
+          guardianLabel: state.searchDraft.guardianLabel,
+          expectedVersion: state.version,
+        });
+      });
+      return;
+    }
+
+    if (pending) {
+      panel.innerHTML = `
+        <div class="badge badge-tier-2">STAGE 2 · PRIVATE FAMILY CHALLENGE REQUIRED</div>
+        <p><strong>${pending.name}</strong> issued a salted challenge (<code>${pending.lastResult.challengeNonce}</code>). Presence is NOT confirmed until your browser proves the private family nickname from <code>sly_data</code>.</p>
+        <div class="form-actions">
+          <button type="button" id="inline-verify-challenge-btn" class="btn-primary">Answer Challenge from Local sly_data (SHA-256)</button>
+        </div>
+      `;
+      document.querySelector("#inline-verify-challenge-btn")?.addEventListener("click", async () => {
+        await this.verifyFamilyChallenge(pending.shelterId);
+      });
+      return;
+    }
+
+    panel.innerHTML = `<p class="muted">Run Step 1 first. If a shelter finds a candidate, it issues a salted family-secret challenge instead of confirming presence to strangers.</p>`;
   }
 
   render() {
@@ -236,9 +329,9 @@ class HubPage {
 
     set("#metric-version", `v${state.version}`);
     set("#metric-pii-sent", "0 bytes");
-    set("#metric-blocked", String(state.blockedEnumerationProbes));
 
     this.renderMap(state);
+    this.renderChallengePanel(state);
 
     const shelterCards = document.querySelector("#shelter-grid");
     if (shelterCards) {
@@ -246,9 +339,13 @@ class HubPage {
         .map((s) => {
           const r = s.lastResult;
           const badge = !r
-            ? `<span class="badge badge-idle">Not Scanned</span>`
-            : `<span class="badge badge-tier-${r.matchTier}">Tier ${r.matchTier} Match</span>`;
-          const hitClass = r && r.matchTier >= 3 ? "shelter-hit" : "";
+            ? `<span class="badge badge-idle">Not Queried</span>`
+            : r.status === "VERIFIED_MATCH"
+              ? `<span class="badge badge-tier-3">Verified Match</span>`
+              : r.status === "CHALLENGE_REQUIRED"
+                ? `<span class="badge badge-tier-2">Challenge Required</span>`
+                : `<span class="badge badge-tier-0">${r.status.replace("_", " ")}</span>`;
+          const hitClass = r && r.status === "VERIFIED_MATCH" ? "shelter-hit" : "";
           const selClass = this.selectedShelterId === s.shelterId ? "shelter-selected" : "";
           return `
             <article class="shelter-card ${hitClass} ${selClass}">
@@ -258,8 +355,7 @@ class HubPage {
               </div>
               <p class="muted">${s.zone} · ${s.distanceKm} km · ${s.coordinatorDesk}</p>
               ${r
-                ? `<p class="mono">Token: ${r.matchToken || "None (below Tier 2)"} · Roster Exposed: false</p>
-                   <p class="mono">SHA-256: ${r.attestationHash}</p>`
+                ? `<p class="mono">${r.matchToken ? `Token: ${r.matchToken}` : r.challengeNonce ? `Nonce: ${r.challengeNonce}` : "No candidate"} · Roster Exposed: false</p>`
                 : `<p class="muted">${s.status}</p>`}
             </article>
           `;
@@ -270,10 +366,12 @@ class HubPage {
     const vaultBox = document.querySelector("#sly-vault-box");
     if (vaultBox) {
       vaultBox.innerHTML = `
-        <div><strong>Sealed in Browser <code>sly_data</code> (0 bytes sent):</strong></div>
+        <div><strong>Sealed in Browser <code>sly_data</code> (0 direct PII bytes sent):</strong></div>
         <div class="mono">child_full_name: ${vault.child_full_name}</div>
+        <div class="mono">family_secret: ${vault.family_secret} (only SHA-256(nonce:secret) sent)</div>
         <div class="mono">distinguishing_mark: ${vault.distinguishing_mark}</div>
         <div class="mono">guardian_phone: ${vault.guardian_phone}</div>
+        <div class="mono" style="margin-top:0.35rem;color:var(--amber);">Coarse bucket fields sent: ageBand, clothingColor, language, lastSeenZone</div>
       `;
     }
 
@@ -281,7 +379,7 @@ class HubPage {
     if (wireBox) {
       wireBox.innerHTML = this.core.wireLog.length
         ? this.core.wireLog
-            .slice(0, 8)
+            .slice(0, 10)
             .map(
               (w) => `
               <li>
@@ -291,7 +389,7 @@ class HubPage {
               </li>`
             )
             .join("")
-        : `<li class="muted">Click "Scan 4 Sovereign Shelters" (or press S) to inspect live zero-PII wire payloads.</li>`;
+        : `<li class="muted">Run Step 1 to inspect exact wire payloads vs. sealed sly_data fields.</li>`;
     }
 
     const cbBox = document.querySelector("#callback-receipt-box");
@@ -299,12 +397,13 @@ class HubPage {
       const cb = state.latestCallback;
       cbBox.innerHTML = cb
         ? `
-          <div class="badge badge-tier-3">CONFIRMED HOLD: ${cb.callbackCode}</div>
+          <div class="badge badge-tier-3">ECDSA P-256 SIGNED PASS: ${cb.callbackCode}</div>
           <p><strong>${cb.shelterName}</strong> — ${cb.coordinatorDesk}</p>
+          <p class="muted">${cb.inPersonRule}</p>
           <p class="mono">Match Token: ${cb.matchToken} · Expires: ${cb.expiresAt.slice(11, 19)} UTC</p>
-          <p class="mono">SHA-256 Receipt: ${cb.sha256Receipt.slice(0, 32)}…</p>
+          <p class="mono">JWS (ES256): ${cb.jws.slice(0, 44)}…</p>
         `
-        : `<p class="muted">No coordinator callback hold issued yet. Run a blind scan to unlock a confirmed hold.</p>`;
+        : `<p class="muted">Complete the private family challenge to unlock your confirmed 30-minute coordinator hold and Desk ID instructions.</p>`;
     }
   }
 }
