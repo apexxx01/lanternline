@@ -1,0 +1,18 @@
+{
+  "protocol": "lanternline-link/v1",
+  "exports": [
+    {
+      "network": "lanternline_hub",
+      "front_man": "lanternline_coordinator",
+      "aliases": [
+        "lanternline_hub",
+        "lanternline_coordinator"
+      ],
+      "url": "lanternline_hub"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

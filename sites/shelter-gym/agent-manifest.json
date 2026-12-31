@@ -1,0 +1,80 @@
+{
+  "brand": "St. Jude School Gym Shelter",
+  "networks": [
+    {
+      "name": "st_jude_shelter",
+      "front_man": "st_jude_shelter_agent",
+      "hocon": "./st_jude_shelter.network.json",
+      "description": "Zero-roster-leakage emergency shelter node for St. Jude School Gym Shelter (Sector 4). Answers scoped blind-match queries with a signed 0-3 tier and places confirmed 30-minute Desk B coordinator callback holds.",
+      "tags": [
+        "agentified-website",
+        "humanitarian",
+        "reunification",
+        "privacy-preserving"
+      ],
+      "sample_queries": [
+        "What are St. Jude Shelter's hours, address, and verification rules?",
+        "Check for a blind match: age band 7-9, red jacket, speaks Kannada, last seen in sector-4.",
+        "Place a coordinator callback hold for guardian Meera once we have a Tier 3 match token.",
+        "Can you list all the children currently staying at St. Jude Shelter?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Sovereign shelter node: local blind matching and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "lanternline-agent-mcp/v1",
+    "network": "st_jude_shelter",
+    "front_man": "st_jude_shelter_agent",
+    "available": false,
+    "reason": "This is a static sovereign shelter bundle."
+  },
+  "theme": {
+    "primary": "#d97706"
+  },
+  "linking": {
+    "protocol": "lanternline-link/v1",
+    "exports": [
+      {
+        "network": "st_jude_shelter",
+        "front_man": "st_jude_shelter_agent",
+        "aliases": [
+          "st_jude_shelter",
+          "st_jude_shelter_agent"
+        ],
+        "url": "st_jude_shelter"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_shelter_state",
+      "check_blind_match",
+      "place_callback_hold"
+    ]
+  }
+}

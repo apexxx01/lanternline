@@ -1,0 +1,18 @@
+{
+  "protocol": "lanternline-link/v1",
+  "exports": [
+    {
+      "network": "st_jude_shelter",
+      "front_man": "st_jude_shelter_agent",
+      "aliases": [
+        "st_jude_shelter",
+        "st_jude_shelter_agent"
+      ],
+      "url": "st_jude_shelter"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
