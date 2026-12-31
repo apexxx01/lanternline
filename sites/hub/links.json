@@ -1,6 +1,11 @@
 {
   "version": 1,
   "networks": {
-    "lanternline_hub": {}
+    "lanternline_hub": {
+      "st_jude_shelter": "https://lanternline-shelter-gym.pages.dev/st_jude_shelter.network.json",
+      "district_triage_shelter": "https://lanternline-shelter-triage.pages.dev/district_triage_shelter.network.json",
+      "railway_relief_camp": "https://lanternline-shelter-rail.pages.dev/railway_relief_camp.network.json",
+      "koramangala_hall_shelter": "https://lanternline-shelter-hall.pages.dev/koramangala_hall_shelter.network.json"
+    }
   }
 }

@@ -1,0 +1,31 @@
+{
+  "project": "LanternLine",
+  "generatedAt": "2026-12-31T12:22:27.684Z",
+  "gitCommit": "ba9a366",
+  "originsDeployed": 5,
+  "syntheticDrillRecords": 59,
+  "tests": {
+    "command": "node --test tests/",
+    "total": 62,
+    "passed": 62,
+    "failed": 0,
+    "durationMs": 91
+  },
+  "antiEnumerationStressTest": {
+    "probesFired": 1000,
+    "probesBlocked": 1000,
+    "blockRatePercent": 100,
+    "durationMs": 14.8
+  },
+  "endToEndReunificationLoop": {
+    "sheltersScanned": 4,
+    "piiBytesSentOverWire": 0,
+    "matchTierFound": 3,
+    "callbackConfirmed": true,
+    "durationMs": 0.35
+  },
+  "conformanceStatus": {
+    "localGatePassed": "5/5 origins PASS (check_site.mjs --local-site --scripted-only)",
+    "liveHttpsPendingVerification": true
+  }
+}

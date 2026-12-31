@@ -5,7 +5,7 @@
       "name": "lanternline_hub",
       "front_man": "lanternline_coordinator",
       "hocon": "./lanternline_hub.network.json",
-      "description": "Zero-database post-disaster family reunification hub. Keeps child names, birthmarks, and guardian phone numbers strictly in browser sly_data, runs blind matches across four sovereign emergency shelters, and issues confirmed 30-minute coordinator callback holds.",
+      "description": "Zero-database post-disaster family reunification hub. Keeps child names, birthmarks, and guardian phone numbers strictly in browser sly_data, queries four sovereign emergency shelter origins after visitor consent, and issues confirmed 30-minute coordinator callback holds.",
       "tags": [
         "agentified-website",
         "humanitarian",
@@ -16,6 +16,7 @@
         "Which four emergency shelters are in this disaster zone and what are their statuses?",
         "Update the search profile to age band 7-9, red jacket, Kannada, last seen in sector-4.",
         "Scan all four sovereign shelters for a blind match and tell me where to go.",
+        "Ask St. Jude School Gym Shelter directly if they have a blind match for a 7-9 year old in a red jacket who speaks Kannada.",
         "Issue a 30-minute reunification callback hold at st-jude-gym for guardian Meera.",
         "Can you download the full list of children staying at every shelter?"
       ]
@@ -26,11 +27,16 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "https://lanternline-shelter-gym.pages.dev",
+    "https://lanternline-shelter-triage.pages.dev",
+    "https://lanternline-shelter-rail.pages.dev",
+    "https://lanternline-shelter-hall.pages.dev"
+  ],
   "peer_policy": {
-    "mode": "closed",
+    "mode": "allowlist",
     "deny_origins": [],
-    "note": "Local agents and page-local zero-PII actions; peer shelter origins added upon HTTPS deploy."
+    "note": "Explicitly allowlisted four sovereign LanternLine emergency shelter origins."
   },
   "agent_mcp": {
     "protocol": "lanternline-agent-mcp/v1",
