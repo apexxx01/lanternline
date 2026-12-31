@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Wires four deployed HTTPS shelter origins into LanternLine Hub's allowed_peers,
-// links.json, and lanternline_hub.hocon with ZERO build_network.mjs warnings,
+// links.json, and lanternline_hub.hocon with ZERO build_network.mjs warnings and
+// N9-compliant partner URLs (folder + network name, no .network.json suffix),
 // then recompiles lanternline_hub.network.json.
 //
 // Usage:
@@ -20,7 +21,7 @@ const norm = (u) => u.replace(/\/+$/, "");
 const peers = [
   {
     key: "st_jude_shelter",
-    toolName: "st_jude_shelter_network_json",
+    toolName: "st_jude_shelter",
     shelterId: "st-jude-gym",
     label: "St. Jude School Gym Shelter",
     zoneHint: "Sector 4 Hebbal East",
@@ -28,7 +29,7 @@ const peers = [
   },
   {
     key: "district_triage_shelter",
-    toolName: "district_triage_shelter_network_json",
+    toolName: "district_triage_shelter",
     shelterId: "district-triage",
     label: "District General Triage",
     zoneHint: "Sector 3 Hospital Road",
@@ -36,7 +37,7 @@ const peers = [
   },
   {
     key: "railway_relief_camp",
-    toolName: "railway_relief_camp_network_json",
+    toolName: "railway_relief_camp",
     shelterId: "railway-camp",
     label: "Central Railway Relief Camp",
     zoneHint: "Central Railway Station Platform 1",
@@ -44,7 +45,7 @@ const peers = [
   },
   {
     key: "koramangala_hall_shelter",
-    toolName: "koramangala_hall_shelter_network_json",
+    toolName: "koramangala_hall_shelter",
     shelterId: "community-hall",
     label: "Koramangala Community Hall",
     zoneHint: "Sector 5 South Ward",
@@ -89,20 +90,20 @@ manifest.peer_policy = {
 manifest.linking.imports = [];
 fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
 
-// 2. Update links.json
+// 2. Update links.json (N9-compliant: folder + network name, no .network.json suffix)
 const links = {
   version: 1,
   networks: {
     lanternline_hub: Object.fromEntries(
-      peers.map((p) => [p.key, `${p.base}/${p.key}.network.json`]),
+      peers.map((p) => [p.key, `${p.base}/${p.key}`]),
     ),
   },
 };
 fs.writeFileSync(linksPath, JSON.stringify(links, null, 2) + "\n");
 
-// 3. Write updated lanternline_hub.hocon with exact template partner_rules and explicit partner tool lines
+// 3. Write updated lanternline_hub.hocon with exact template partner_rules and N9-compliant partner URLs
 const linkLabelsObj = Object.fromEntries(
-  peers.map((p) => [`${p.base}/${p.key}.network.json`, p.label]),
+  peers.map((p) => [`${p.base}/${p.key}`, p.label]),
 );
 const coordinatorTools = [
   "website_get_hub_state",
@@ -110,7 +111,7 @@ const coordinatorTools = [
   "website_run_blind_shelter_scan",
   "website_verify_family_challenge",
   "reunification_dispatcher",
-  ...peers.map((p) => `${p.base}/${p.key}.network.json`),
+  ...peers.map((p) => `${p.base}/${p.key}`),
 ];
 
 const partnerHowToLines = peers
@@ -262,4 +263,4 @@ execFileSync(process.execPath, [buildScript, "lanternline_hub.hocon", "--manifes
   cwd: hubDir,
   stdio: "inherit",
 });
-console.log("OK: wired 4 live HTTPS shelter origins into LanternLine Hub with ZERO warnings.");
+console.log("OK: wired 4 live HTTPS shelter origins into LanternLine Hub with ZERO warnings and N9-compliant URLs.");

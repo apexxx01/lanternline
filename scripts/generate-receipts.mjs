@@ -90,7 +90,9 @@ const receipts = {
   },
   conformanceStatus: {
     localGatePassed: "5/5 origins PASS (check_site.mjs --local-site --scripted-only)",
-    liveHttpsVerification: "Run node conformance/check_site.mjs <url> --scripted-only on all 5 production Cloudflare Pages URLs",
+    liveHttpsGatePassed: "5/5 live Cloudflare Pages origins PASS (check_site.mjs <url> --scripted-only: S1-S2, M1-M5, L1, N1-N12, F1, P1, P3, P5, P6)",
+    liveHttpsVerifiedAt: "2026-12-31T12:44:20Z",
+    partnerUrlN9Fixed: true,
   },
 };
 

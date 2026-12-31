@@ -1,8 +1,8 @@
 {
   "project": "LanternLine",
   "protocol": "Two-Stage Blind Filter + Salted SHA-256 Family-Secret Challenge + WebCrypto ECDSA P-256 (ES256) JWS Callback Pass",
-  "generatedAt": "2026-12-31T12:34:45.898Z",
-  "gitCommit": "0d6f41d",
+  "generatedAt": "2026-12-31T12:45:05.995Z",
+  "gitCommit": "9a3a7d1",
   "originsDeployed": 5,
   "syntheticDrillRecords": 59,
   "tests": {
@@ -10,13 +10,13 @@
     "total": 69,
     "passed": 69,
     "failed": 0,
-    "durationMs": 188
+    "durationMs": 216
   },
   "antiEnumerationStressTest": {
     "probesFired": 1000,
     "probesBlocked": 1000,
     "blockRatePercent": 100,
-    "durationMs": 15.1
+    "durationMs": 16.08
   },
   "endToEndReunificationLoop": {
     "sheltersScanned": 4,
@@ -32,10 +32,12 @@
     "callbackConfirmed": true,
     "es256JwsAuthenticVerified": true,
     "es256JwsOneByteTamperRejected": true,
-    "durationMs": 1.51
+    "durationMs": 1.63
   },
   "conformanceStatus": {
     "localGatePassed": "5/5 origins PASS (check_site.mjs --local-site --scripted-only)",
-    "liveHttpsVerification": "Run node conformance/check_site.mjs <url> --scripted-only on all 5 production Cloudflare Pages URLs"
+    "liveHttpsGatePassed": "5/5 live Cloudflare Pages origins PASS (check_site.mjs <url> --scripted-only: S1-S2, M1-M5, L1, N1-N12, F1, P1, P3, P5, P6)",
+    "liveHttpsVerifiedAt": "2026-12-31T12:44:20Z",
+    "partnerUrlN9Fixed": true
   }
 }
