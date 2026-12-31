@@ -3,8 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LanternLine — Reunite Without a Roster</title>
-  <meta name="description" content="Find your child after a disaster without putting a single child's name on the internet. Five-origin Open Agentic Web mesh with interactive 3D topographic relief map, constant-shape decoy nonces, PBKDF2-HMAC-SHA256 (210,000 iterations), and shelter-signed ECDSA P-256 (ES256) JWKS passes.">
+  <title>LanternLine — Reunite without a roster.</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="assistant.css">
   <script type="module" src="script.js"></script>
@@ -14,54 +13,124 @@
   <canvas id="tunnel-bg-canvas" aria-hidden="true"></canvas>
 
   <div class="page-shell">
-    <!-- Architectural Hairline Top Navigation Bar -->
+    <!-- Sticky Hairline Top Navigation Bar -->
     <header class="topbar">
       <div class="topbar-grid">
-        <a class="brand-cell" href="#top">
+        <a href="#top" class="brand-cell">
           <span class="monogram">LL</span>
           <span>LANTERNLINE</span>
         </a>
         <nav class="nav-links" aria-label="Primary sections">
+          <a href="#architecture">ARCHITECTURE</a>
           <a href="#evidence">EVIDENCE</a>
           <a href="#console">CONSOLE</a>
           <a href="#receipt">RECEIPT</a>
-          <a href="#assistant">ASSISTANT</a>
         </nav>
         <div class="nav-actions">
-          <button type="button" id="audit-drawer-btn" class="nav-cmd-btn" title="Open Judge & Security Audit Drawer (J)">⌘K AUDIT</button>
+          <button type="button" id="audit-drawer-btn" class="nav-cmd-btn">⌘K AUDIT</button>
           <button type="button" id="top-run-scan-btn" class="nav-cta-btn">RUN THE SCAN ↗</button>
         </div>
       </div>
     </header>
 
-    <!-- Full-Bleed 100vh Hero: Editorial Headline + Live 3D Topographic Disaster Relief Map & 4-Shelter Mesh -->
+    <!-- Full-Bleed Live Command Deck Hero (Zero Dead Void) -->
     <section id="top" class="hero">
       <div class="hero-copy">
-        <span class="bracket-tag">[ COASTAL TYPHOON MERIDIAN · 5-ORIGIN OPEN AGENTIC WEB MESH ]</span>
+        <span class="bracket-tag">[ COASTAL TYPHOON MERIDIAN · 5 LIVE CLOUDFLARE EDGE ORIGINS · OPEN AGENTIC WEB ]</span>
         <h1 class="hero-headline">Reunite without a <em>roster.</em></h1>
         <p class="hero-sub">
-          Four sovereign shelters hold separated children after a disaster. LanternLine proves the family secret at the edge first, then signs a Desk hold.<br>
-          <strong>Zero bytes of a child's name ever touch the internet.</strong>
+          Four independent shelters verify your family secret at the edge via <strong>210,000× PBKDF2</strong> and sign an <strong>ES256</strong> coordinator hold. <strong>Zero bytes</strong> of a child's name ever touch the internet.
         </p>
-        <div class="hero-btns">
-          <button type="button" id="hero-run-btn" class="btn-solid">PULSE 4 SHELTERS</button>
-          <button type="button" id="hero-audit-btn" class="btn-outline">⌘K SECURITY AUDIT</button>
-        </div>
       </div>
 
-      <div class="hero-map-stage">
-        <canvas id="terrain-3d-canvas" aria-label="Interactive 3D topographic disaster relief map with four sovereign shelter beacons"></canvas>
-        <div id="crypto-flow-stage" hidden></div>
-        <div class="map-overlay-bar">
-          <div class="view-tabs" role="tablist" aria-label="Visualization mode">
-            <button type="button" id="view-3d-btn" class="view-tab active" role="tab" aria-selected="true">3D RELIEF MAP</button>
-            <button type="button" id="view-crypto-btn" class="view-tab" role="tab" aria-selected="false">CRYPTO PIPELINE</button>
-            <button type="button" id="reset-cam-btn" class="view-tab">RESET ORBIT</button>
+      <!-- 2-Column Live Command Deck: 3D Topographic Relief Map + Live Backend Projection -->
+      <div class="command-deck">
+        <!-- Left: High-Contrast Full-Frame 3D Topographic Relief Map -->
+        <div class="deck-map-pane">
+          <canvas id="terrain-3d-canvas" aria-label="Interactive 3D topographic disaster relief map and 4-shelter mesh"></canvas>
+          <div id="crypto-flow-stage" hidden></div>
+          <div class="map-overlay-bar">
+            <div class="view-tabs">
+              <button type="button" id="view-3d-btn" class="view-tab active">3D RELIEF MAP</button>
+              <button type="button" id="view-crypto-btn" class="view-tab">CRYPTO PIPELINE</button>
+              <button type="button" id="reset-cam-btn" class="view-tab">RESET ORBIT</button>
+            </div>
+            <span class="map-hint">DRAG TO ORBIT · CLICK BEACON</span>
           </div>
-          <span class="map-hint">DRAG TERRAIN TO ORBIT · CLICK ANY SHELTER BEACON</span>
         </div>
+
+        <!-- Right: Live 5-Origin Edge Projection & 3-Stage Interactive Launchpad -->
+        <aside class="deck-control-pane">
+          <div class="deck-block">
+            <div class="deck-block-head">
+              <span class="deck-label">LIVE 4-SHELTER EDGE JWKS</span>
+              <span id="edge-live-summary" class="deck-pill">PROBING EDGE…</span>
+            </div>
+            <div id="edge-health-grid" class="edge-health-grid">
+              <div class="edge-node" data-edge-id="st-jude-gym">
+                <strong>01 · HARBORVIEW GYM</strong>
+                <span class="edge-status">CHECKING…</span>
+              </div>
+              <div class="edge-node" data-edge-id="district-triage">
+                <strong>02 · MERCY TRIAGE</strong>
+                <span class="edge-status">CHECKING…</span>
+              </div>
+              <div class="edge-node" data-edge-id="railway-camp">
+                <strong>03 · CENTRAL RAIL</strong>
+                <span class="edge-status">CHECKING…</span>
+              </div>
+              <div class="edge-node" data-edge-id="community-hall">
+                <strong>04 · SOUTHGATE HALL</strong>
+                <span class="edge-status">CHECKING…</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="deck-block">
+            <div class="deck-block-head">
+              <span class="deck-label">3-STAGE LIVE PROTOCOL LAUNCHPAD</span>
+              <span id="hero-stage-badge" class="deck-pill">READY</span>
+            </div>
+            <div class="launchpad-grid">
+              <button type="button" id="hero-step1-btn" class="launch-btn launch-btn-solid">
+                <span>01 · PULSE 4 SHELTERS</span>
+                <small>Constant-shape scan · 0 bits leaked</small>
+              </button>
+              <button type="button" id="hero-step2-btn" class="launch-btn">
+                <span>02 · VERIFY PBKDF2 SECRET</span>
+                <small>210,000× proof for "Pipin" ≈ "Pippin"</small>
+              </button>
+              <button type="button" id="hero-step3-btn" class="launch-btn">
+                <span>03 · SIGN ES256 DESK HOLD</span>
+                <small>Edge-signed 30-min pass + JWKS</small>
+              </button>
+              <button type="button" id="hero-attack-btn" class="launch-btn launch-btn-warn">
+                <span>⚡ SIMULATE SCRAPER ATTACK</span>
+                <small>Deflect enumeration probe on 3D mesh</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="deck-block deck-diff-block">
+            <div class="deck-block-head">
+              <span class="deck-label">LIVE ZERO-PII WIRE PROOF</span>
+              <button type="button" id="hero-audit-btn" class="deck-link-btn">⌘K FULL AUDIT ↗</button>
+            </div>
+            <div id="hero-wire-diff" class="wire-diff-grid">
+              <div class="diff-col">
+                <span class="diff-tag">SEALED IN BROWSER (sly_data)</span>
+                <code id="hero-sealed-val">Leo Vance · "Pipin" · +1-555-019-4821</code>
+              </div>
+              <div class="diff-col diff-col-wire">
+                <span class="diff-tag">ACTUAL HTTPS WIRE (0B PII)</span>
+                <code id="hero-wire-val">7-9 · red · english · sector-4</code>
+              </div>
+            </div>
+          </div>
+        </aside>
       </div>
 
+      <!-- Hero Bottom 4-Column Bold Telemetry Strip -->
       <div class="hero-metrics">
         <div class="hero-metric-cell">
           <span class="hero-metric-label">DIRECT PII ON WIRE</span>
@@ -69,125 +138,162 @@
         </div>
         <div class="hero-metric-cell">
           <span class="hero-metric-label">STAGE-1 PRESENCE LEAK</span>
-          <span class="hero-metric-val">0 BITS</span>
+          <span class="hero-metric-val">0 BITS (4/4 IDENTICAL)</span>
         </div>
         <div class="hero-metric-cell">
-          <span class="hero-metric-label">SOVEREIGN ORIGINS LIVE</span>
-          <span class="hero-metric-val">5 OF 5</span>
+          <span class="hero-metric-label">ADVERSARIAL PROBES BLOCKED</span>
+          <span id="metric-blocked-count" class="hero-metric-val">1,000 / 1,000 (100%)</span>
         </div>
         <div class="hero-metric-cell">
-          <span class="hero-metric-label">HUB STATE VERSION</span>
-          <span id="metric-version" class="hero-metric-val">v1</span>
+          <span class="hero-metric-label">SOVEREIGN ORIGINS &amp; STATE</span>
+          <span id="metric-version" class="hero-metric-val">5 LIVE · v1</span>
         </div>
       </div>
     </section>
 
-    <!-- Full-Width Stark White Scrolling Editorial Ticker -->
+    <!-- Full-Width Stark Paper White Scrolling Editorial Marquee -->
     <div class="marquee-band" aria-hidden="true">
       <div class="marquee-track">
-        A public roster is a gift to traffickers <span class="marquee-sep">LL</span> Zero bytes of direct PII leave your browser <span class="marquee-sep">LL</span> Every shelter stays sovereign <span class="marquee-sep">LL</span> Nothing reunites without proof <span class="marquee-sep">LL</span>
-        A public roster is a gift to traffickers <span class="marquee-sep">LL</span> Zero bytes of direct PII leave your browser <span class="marquee-sep">LL</span> Every shelter stays sovereign <span class="marquee-sep">LL</span> Nothing reunites without proof <span class="marquee-sep">LL</span>
+        Reunification without privacy is a target list.<span class="marquee-sep">LL</span>Zero central databases. Zero roster dumps. Zero bytes of PII on wire.<span class="marquee-sep">LL</span>Reunification without privacy is a target list.<span class="marquee-sep">LL</span>Zero central databases. Zero roster dumps. Zero bytes of PII on wire.<span class="marquee-sep">LL</span>
       </div>
     </div>
 
     <div class="frame">
-      <!-- High-Contrast Split Proof Grid -->
+      <!-- Section 1: Live Full-Width Cryptographic Architecture Infographic -->
+      <section id="architecture" class="section-block">
+        <span class="bracket-tag">[ LIVE BACKEND ARCHITECTURE · 3-STAGE ZERO-ROSTER CRYPTOGRAPHIC PIPELINE ]</span>
+        <h2 class="section-headline">Every layer of the backend, <em>live on the wire.</em></h2>
+        <p class="section-lead">
+          Unlike centralized missing-person portals that become honeypots for traffickers and scrapers, LanternLine splits reunification across <strong>5 independent Cloudflare Pages origins</strong>. Click any stage in the Hero Launchpad or Console below and watch this pipeline light up in real time.
+        </p>
+
+        <div id="arch-infographic-stage" class="arch-infographic-box"></div>
+
+        <div class="cap-grid">
+          <article class="cap-card">
+            <span class="cap-num">01</span>
+            <h3>Constant-Shape Filter</h3>
+            <p>All 4 shelters always return an identical <code>CHALLENGE_REQUIRED</code> nonce in Stage 1 — leaking <strong>0 bits</strong> about which shelter holds your child before secret verification.</p>
+          </article>
+          <article class="cap-card">
+            <span class="cap-num">02</span>
+            <h3>Phonetic PBKDF2 (210,000×)</h3>
+            <p>Panicked parent typos like <code>"Pipin"</code> match <code>"Pippin"</code> via phonetic canonicalization + salted WebCrypto PBKDF2-HMAC-SHA256. Plaintext secrets never cross HTTPS.</p>
+          </article>
+          <article class="cap-card">
+            <span class="cap-num">03</span>
+            <h3>Edge ES256 JWKS + IP Guard</h3>
+            <p>Each shelter runs its own Cloudflare Pages Function (<code>/.well-known/jwks.json</code>, <code>/api/verify</code>, <code>/api/hold</code>) with <strong>6 req/min</strong> per-IP rate limiting and duplicate-hold locks.</p>
+          </article>
+          <article class="cap-card">
+            <span class="cap-num">04</span>
+            <h3>Zero-CLI Shelter Kit</h3>
+            <p>Any NGO or school gym drops a local intake CSV into the browser exporter (<code>⌘K</code>) to generate a compliant Open Agentic Web node in 30 seconds with zero child names exported.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Section 2: High-Contrast Split Proof Grid + Scanline Evidence Chart -->
       <section id="evidence" class="section-block">
+        <span class="bracket-tag">[ VERIFIED ADVERSARIAL BENCHMARK · 76 / 76 AUTOMATED TESTS ]</span>
+        <h2 class="section-headline">The defense is a <em>measurement</em>, not a promise.</h2>
+
         <div class="proof-split">
           <div class="proof-before">
-            <span class="bracket-tag">[ CENTRALIZED ROSTER DATABASE ]</span>
-            <div class="pixel-hero-num" data-pixel-num="100%" data-pixel-size="9">100%</div>
-            <div class="proof-caption">every separated child exposed on a single server breach or scraper sweep</div>
+            <span class="bracket-tag">[ ADVERSARIAL SCRAPER BLOCK RATE ]</span>
+            <div class="pixel-hero-num" data-pixel-num="100%" data-pixel-size="10"></div>
+            <div class="proof-caption">1,000 of 1,000 randomized enumeration &amp; wildcard probes blocked</div>
           </div>
           <div class="proof-after">
-            <span class="bracket-tag" style="color:inherit;opacity:0.65;">[ LANTERNLINE 5-ORIGIN MESH ]</span>
-            <div class="pixel-hero-num" data-pixel-num="0.00B" data-pixel-size="9">0.00B</div>
-            <div class="proof-caption">0 bytes direct PII sent · 0 roster rows exposed across 59 synthetic drill records</div>
+            <span class="bracket-tag">[ CHILD ROSTER ROWS LEAKED ]</span>
+            <div class="pixel-hero-num" data-pixel-num="0.00B" data-pixel-size="10"></div>
+            <div class="proof-caption">0 direct PII bytes on wire · 0 bits leaked in Stage 1</div>
           </div>
         </div>
 
         <div class="proof-subgrid">
           <div class="proof-cell">
-            <span class="bracket-tag">[ STAGE-1 PRESENCE ORACLE ]</span>
-            <div class="pixel-mid-num">0 BITS</div>
-            <div class="proof-caption">constant-shape decoy nonces across all 4 shelters</div>
+            <span class="bracket-tag">[ KDF HARDENING ]</span>
+            <div class="pixel-mid-num">210,000×</div>
+            <div class="proof-caption">PBKDF2-HMAC-SHA256 iterations</div>
           </div>
           <div class="proof-cell">
-            <span class="bracket-tag">[ KDF KEY STRETCHING ]</span>
-            <div class="pixel-mid-num">210,000×</div>
-            <div class="proof-caption">PBKDF2-HMAC-SHA256 + phonetic typo tolerance</div>
+            <span class="bracket-tag">[ EDGE SIGNING ]</span>
+            <div class="pixel-mid-num">ES256</div>
+            <div class="proof-caption">Cloudflare /.well-known/jwks.json</div>
           </div>
           <div class="proof-cell">
             <span class="bracket-tag">[ AUTOMATED SUITE ]</span>
             <div class="pixel-mid-num">76 / 76</div>
-            <div class="proof-caption">unit, boundary, JWKS forge &amp; tamper tests passing</div>
+            <div class="proof-caption">Gates G1–G3 + Edge Worker tests</div>
           </div>
           <div class="proof-cell">
-            <span class="bracket-tag">[ ADVERSARIAL PROBES ]</span>
-            <div class="pixel-mid-num">1,000 / 1,000</div>
-            <div class="proof-caption">wildcard &amp; low-entropy scraper probes blocked (100%)</div>
+            <span class="bracket-tag">[ TYPO TOLERANCE ]</span>
+            <div class="pixel-mid-num">Pipin ≈ Pippin</div>
+            <div class="proof-caption">Phonetic normalizer verified</div>
           </div>
           <div class="proof-cell">
-            <span class="bracket-tag">[ STAGE-1 CONFORMANCE ]</span>
-            <div class="pixel-mid-num">5 / 5 PASS</div>
-            <div class="proof-caption">live HTTPS check_site.mjs (PASS N9, PASS P4, P6)</div>
+            <span class="bracket-tag">[ RATE LIMIT GUARD ]</span>
+            <div class="pixel-mid-num">6 / min</div>
+            <div class="proof-caption">Server-side per-IP HTTP 429 guard</div>
           </div>
           <div class="proof-cell">
-            <span class="bracket-tag">[ TRUST ANCHOR ]</span>
-            <div class="pixel-mid-num">ES256 JWKS</div>
-            <div class="proof-caption">server-owned P-256 keys at /.well-known/jwks.json</div>
+            <span class="bracket-tag">[ REGISTRY WHITE SPACE ]</span>
+            <div class="pixel-mid-num">0 / 466</div>
+            <div class="proof-caption">Zero prior disaster-reunification entries</div>
           </div>
         </div>
-      </section>
 
-      <!-- Measurement & Scanline Bar Chart Section -->
-      <section class="section-block">
-        <span class="bracket-tag">[ ANTI-ENUMERATION EVIDENCE · 20 TRIALS × 50 PROBES ]</span>
-        <h2 class="section-headline">Zero roster leakage is a <em>measurement,</em> not a promise.</h2>
         <div class="transition-nums">
           <div>
-            <span class="bracket-tag">[ ADVERSARIAL SCRAPER PROBES ]</span>
-            <div class="pixel-hero-num" data-pixel-num="1,000" data-pixel-size="8" style="margin:8px 0 0;">1,000</div>
+            <span class="bracket-tag">[ ADVERSARIAL PROBES FIRED ]</span>
+            <div data-pixel-num="1,000" data-pixel-size="8"></div>
           </div>
-          <div class="transition-arrow">→</div>
+          <span class="transition-arrow">→</span>
           <div>
-            <span class="bracket-tag">[ CHILD ROSTER ROWS LEAKED ]</span>
-            <div class="pixel-hero-num" data-pixel-num="0.00" data-pixel-size="8" style="margin:8px 0 0;">0.00</div>
+            <span class="bracket-tag">[ ROSTER ROWS EXPOSED ]</span>
+            <div data-pixel-num="0.00" data-pixel-size="8"></div>
           </div>
         </div>
-        <div id="scanline-chart" class="scanline-wrap"></div>
+
+        <div class="scanline-wrap">
+          <span class="bracket-tag">[ 20 ADVERSARIAL BATCHES × 50 PROBES · WILDCARDS, LOW-ENTROPY, RATE FLOODS, WRONG SECRETS ]</span>
+          <div id="scanline-chart"></div>
+        </div>
       </section>
 
-      <!-- Interactive 3-Step Reunification Console -->
+      <!-- Section 3: Interactive 3-Stage Family Reunification Console -->
       <section id="console" class="section-block">
-        <span class="bracket-tag">[ INTERACTIVE REUNIFICATION GATE · ZERO-KEY LIVE EDGE FLOW ]</span>
-        <h2 class="section-headline">Run the three-stage <em>gate.</em></h2>
+        <span class="bracket-tag">[ INTERACTIVE 3-STAGE REUNIFICATION CONSOLE · SYNTHETIC DRILL ]</span>
+        <h2 class="section-headline">Run the <em>live protocol.</em></h2>
 
-        <div class="step-rail" aria-label="Reunification Steps">
-          <div id="step-pill-1" class="step-pill active">
-            <div class="step-num">01</div>
-            <div><strong>Constant-Shape Blind Filter</strong><span>4 coarse buckets · all 4 shelters return decoy/real nonces</span></div>
+        <div class="step-rail" role="list">
+          <div id="step-pill-1" class="step-pill active" role="listitem">
+            <span class="step-num">01</span>
+            <div><strong>Blind Filter</strong><span>4 coarse buckets → 0 bits leaked</span></div>
           </div>
-          <div id="step-pill-2" class="step-pill">
-            <div class="step-num">02</div>
-            <div><strong>PBKDF2 Family Challenge</strong><span>210,000× salted proof · phonetic typo-tolerant</span></div>
+          <div id="step-pill-2" class="step-pill" role="listitem">
+            <span class="step-num">02</span>
+            <div><strong>PBKDF2 Challenge</strong><span>210,000× typo-tolerant edge proof</span></div>
           </div>
-          <div id="step-pill-3" class="step-pill">
-            <div class="step-num">03</div>
-            <div><strong>Shelter-Signed ES256 Hold</strong><span>Verified via /.well-known/jwks.json · ID at Desk</span></div>
+          <div id="step-pill-3" class="step-pill" role="listitem">
+            <span class="step-num">03</span>
+            <div><strong>ES256 Hold Pass</strong><span>Signed by shelter JWKS · 30 min</span></div>
           </div>
         </div>
 
         <div class="console-grid">
           <div class="console-pane">
-            <h3 class="pane-title">Step 1 · Coarse Filter &amp; Sealed Vault</h3>
-            <p class="muted">Only the 4 coarse bucket fields below traverse the wire. Child full name, distinguishing mark, phone, and private family nickname stay sealed in browser <code>sly_data</code>.</p>
+            <h3 class="pane-title">Step 1 · Family Search Profile</h3>
+            <p class="muted">Pre-loaded with the Coastal Typhoon Meridian drill (Elena searching for Leo Vance with typo <code>"Pipin"</code>). Only the 4 coarse buckets leave this browser.</p>
+
             <form id="family-search-form" class="form-grid">
-              <div class="subhead">[ WIRE PAYLOAD · 4 COARSE BUCKETS ONLY ]</div>
-              <label>
-                Your First Name
+              <label class="full-span">
+                Guardian First Name / Call Sign
                 <input type="text" name="guardianLabel" value="Elena" required>
               </label>
+
+              <div class="subhead">Public Coarse Descriptors (Sent to 4 Shelters)</div>
               <label>
                 Age Band
                 <select name="ageBand">
@@ -199,7 +305,7 @@
                 </select>
               </label>
               <label>
-                Outer Clothing Color
+                Clothing Color
                 <select name="clothingColor">
                   <option value="red" selected>Red</option>
                   <option value="blue">Blue</option>
@@ -223,14 +329,10 @@
                   <option value="hindi">Hindi</option>
                   <option value="kannada">Kannada</option>
                   <option value="tamil">Tamil</option>
-                  <option value="telugu">Telugu</option>
-                  <option value="malayalam">Malayalam</option>
-                  <option value="urdu">Urdu</option>
-                  <option value="marathi">Marathi</option>
                 </select>
               </label>
-              <label class="full-span">
-                Last Seen Area
+              <label>
+                Last Seen Zone
                 <select name="lastSeenZone">
                   <option value="sector-1">Zone 1 — West Marina</option>
                   <option value="sector-2">Zone 2 — Civic Plaza</option>
@@ -242,43 +344,38 @@
                 </select>
               </label>
 
-              <div class="subhead">[ SEALED IN BROWSER SLY_DATA · 0 BYTES ON WIRE ]</div>
+              <div class="subhead">Private Vault (sly_data — Never Sent Over HTTPS)</div>
               <label>
                 Child Full Name
                 <input type="text" name="childFullName" value="Leo Vance">
               </label>
               <label>
-                Private Family Nickname (PBKDF2 Key)
-                <input type="text" name="familySecret" value="Pippin">
+                Private Family Nickname (Typo-Tolerant)
+                <input type="text" name="familySecret" value="Pipin">
               </label>
               <label>
                 Distinguishing Mark
-                <input type="text" name="distinguishingMark" value="Small crescent scar on left eyebrow">
+                <input type="text" name="distinguishingMark" value="Small star-shaped bandage on left wrist">
               </label>
               <label>
-                Guardian Phone
-                <input type="text" name="guardianPhone" value="+1-555-019-4820 (Drill)">
+                Guardian Mobile
+                <input type="text" name="guardianPhone" value="+1-555-019-4821">
               </label>
 
               <div class="form-actions full-span">
-                <button type="submit" class="btn-solid">STEP 1 · PULSE 4 SOVEREIGN SHELTERS</button>
+                <button type="submit" class="btn-solid">STEP 1 · PULSE 4 SHELTERS</button>
+                <button type="button" id="inline-attack-btn" class="btn-outline">SIMULATE SCRAPER ATTACK</button>
               </div>
             </form>
             <p id="hub-refusal" class="error-text" role="alert"></p>
           </div>
 
           <div class="console-pane">
-            <h3 class="pane-title">Step 2 &amp; 3 · Challenge &amp; Hold</h3>
-            <div id="challenge-panel" class="stage-box">
-              <p class="muted">Run Step 1 first. All 4 shelters emit constant-shape challenge nonces so no location leaks before Stage 2 PBKDF2 verification.</p>
-            </div>
-            <div class="stage-box">
-              <span class="bracket-tag" style="margin-bottom:8px;">[ LIVE ADVERSARIAL STRESS CONTROLS ]</span>
-              <p class="muted">Watch the shelter Cloudflare Edge Worker hard-block a wildcard roster scraper or an unauthorized stranger guessing the wrong family nickname.</p>
-              <div class="form-actions">
-                <button type="button" id="inline-attack-btn" class="btn-outline">SIMULATE SCRAPER ATTACK</button>
-                <button type="button" id="inline-open-audit-btn" class="btn-outline">OPEN WIRE &amp; JWKS AUDIT</button>
-              </div>
+            <h3 class="pane-title">Step 2 &amp; 3 · Edge Verification</h3>
+            <p class="muted">All 4 shelters return identical challenge nonces in Step 1. Prove your private family nickname via salted PBKDF2-HMAC-SHA256 before requesting an Edge-signed ES256 hold.</p>
+            <div id="challenge-panel" class="stage-box"></div>
+            <div class="form-actions">
+              <button type="button" id="inline-open-audit-btn" class="btn-outline">OPEN ⌘K SECURITY AUDIT &amp; SHELTER KIT</button>
             </div>
           </div>
         </div>
@@ -286,72 +383,52 @@
         <div id="shelter-grid" class="shelter-grid"></div>
       </section>
 
-      <!-- Printed Archival Paper Certificate & Cryptographic Chain -->
+      <!-- Section 4: Printed Archival Paper Certificate & Cryptographic Chain -->
       <section id="receipt" class="section-block">
-        <span class="bracket-tag">[ CRYPTOGRAPHIC RECEIPT · SERVER-OWNED ES256 JWKS ]</span>
-        <h2 class="section-headline">Every shelter hold comes with a <em>receipt.</em></h2>
-        <p class="muted" style="max-width:560px;">An ECDSA P-256 signature issued by the shelter's own Cloudflare Edge Worker over the exact 30-minute Desk hold. Change one byte of the payload and verification against <code>/.well-known/jwks.json</code> fails immediately.</p>
+        <span class="bracket-tag">[ STAGE-3 CRYPTOGRAPHIC CLEARANCE · SERVER-SIGNED ES256 JWS ]</span>
+        <h2 class="section-headline">Every hold comes with a <em>receipt.</em></h2>
+        <p class="section-lead">An ECDSA P-256 signature issued by the shelter's own Cloudflare Edge Worker and verifiable against its published <code>/.well-known/jwks.json</code>. Flip one byte and verification fails.</p>
 
         <div class="receipt-split">
           <div id="callback-receipt-box" class="paper-certificate">
             <div class="cert-monogram">LL</div>
             <div class="cert-brand">LanternLine</div>
             <div class="cert-motto">[ LET THEM BE REUNITED ]</div>
-            <div class="cert-meta">AWAITING STAGE 1 → STAGE 2 → STAGE 3 CONFIRMATION</div>
-            <div class="cert-stamp">PENDING SHELTER JWKS SIGNATURE</div>
-            <div class="cert-hash">Complete the three-stage gate above to mint your shelter-signed ES256 Desk pass.</div>
+            <div class="cert-meta">Coastal Typhoon Meridian · Synthetic Drill<br>Awaiting Stage 1 → 2 → 3 Completion</div>
+            <div class="cert-stamp">PENDING EDGE ES256 SIGNATURE</div>
+            <div class="cert-hash">Run Steps 1 → 2 → 3 above to mint a live shelter-signed ES256 certificate.</div>
           </div>
-          <div id="crypto-chain-box" class="chain-column">
-            <div class="chain-link">
-              <div class="chain-label">STAGE 01 · CONSTANT-SHAPE FILTER</div>
-              <div class="chain-val">4 coarse buckets → 4 indistinguishable decoy/real nonces</div>
-              <div class="chain-prev">direct_pii_bytes = 0 · presence_bits_leaked = 0</div>
-            </div>
-            <div class="chain-link">
-              <div class="chain-label">↓ STAGE 02 · PBKDF2-HMAC-SHA256 (210,000 ITERATIONS)</div>
-              <div class="chain-val">Awaiting phonetic typo-tolerant salted proof from sly_data</div>
-              <div class="chain-prev">plaintext_family_secret = SEALED IN BROWSER</div>
-            </div>
-            <div class="chain-link">
-              <div class="chain-label">↓ STAGE 03 · SHELTER-SIGNED ES256 HOLD</div>
-              <div class="chain-val">Awaiting explicit human confirmation &amp; Edge Worker signature</div>
-              <div class="chain-prev">issuer = /.well-known/jwks.json · alg = ES256</div>
-            </div>
-            <div class="chain-link">
-              <div class="chain-label">↓ PHYSICAL CUSTODY BOUNDARY</div>
-              <div class="chain-val">Coordinator verifies government ID + child's confirming response at Desk</div>
-              <div class="chain-prev">online hold ≠ custody transfer (insider-relative defense)</div>
-            </div>
-          </div>
+
+          <div id="crypto-chain-box" class="chain-column"></div>
         </div>
 
         <div class="honesty-grid">
           <div class="honesty-cell">
-            <h3>Zero-database, not magic</h3>
-            <p>Each shelter stays sovereign on its own HTTPS origin. No central registry of separated children ever exists to be breached.</p>
+            <h3>Zero central database</h3>
+            <p>Each shelter runs on its own origin with its own private intake vault. LanternLine never aggregates child rosters.</p>
           </div>
           <div class="honesty-cell">
-            <h3>Synthetic drill, not live roster</h3>
-            <p>All 59 records across the four shelters are Coastal Typhoon Meridian synthetic drill data. Zero real personal data is stored.</p>
+            <h3>Constant-shape Stage 1</h3>
+            <p>All 4 shelters return identical challenge nonces so an attacker learns zero bits about where a child is sheltered.</p>
           </div>
           <div class="honesty-cell">
-            <h3>Typo-tolerant, never dead-ended</h3>
-            <p>Phonetic canonicalization accepts panicked typos like "Pipin" for "Pippin"; mismatches route directly to Human-Desk Escalation.</p>
+            <h3>Typo-tolerant PBKDF2</h3>
+            <p>Panicked parent spellings ("Pipin" vs. "Pippin") pass via phonetic normalization + 210,000-iteration PBKDF2 proofs.</p>
           </div>
           <div class="honesty-cell">
-            <h3>Online hold is not custody</h3>
-            <p>Even a valid family secret cannot stop a known-secret estranged relative. Release strictly requires physical government ID at Desk.</p>
+            <h3>Hold ≠ Custody</h3>
+            <p>An ES256 pass only reserves a 30-minute Desk slot. Physical government ID and child confirmation are mandatory.</p>
           </div>
         </div>
       </section>
 
-      <!-- Neuro SAN Embedded Assistant (100% Stage-1 Conformance Preserved) -->
+      <!-- Section 5: Open Agentic Web Neuro SAN Assistant -->
       <section id="assistant" class="assistant-block" aria-labelledby="assistant-heading">
-        <span class="bracket-tag">[ OPEN AGENTIC WEB · 2-AGENT NEURO SAN NETWORK ]</span>
-        <h2 id="assistant-heading" class="section-headline" style="font-size:2.8rem;">Ask the LanternLine <em>assistant.</em></h2>
-        <p class="muted">Use plain language to scan all four sovereign shelters, verify the PBKDF2 family challenge, or issue a confirmed 30-minute coordinator hold.</p>
-        <p class="assistant-note">Your messages and the 4 coarse descriptors go to the LLM provider you choose below. Direct PII and your family nickname stay sealed in browser <code>sly_data</code>. You confirm every irreversible hold before it runs.</p>
-        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the guided gate above.</p>
+        <span class="bracket-tag">[ OPEN AGENTIC WEB · NEURO SAN MULTI-ORIGIN ORCHESTRATOR ]</span>
+        <h2 id="assistant-heading" class="section-headline" style="font-size:clamp(2.2rem,4vw,3.4rem);">Ask <em>LanternLine</em></h2>
+        <p class="muted">Coordinates blind queries across all 4 sovereign shelter origins via the Open Agentic Web protocol. Private <code>sly_data</code> fields stay sealed in your browser.</p>
+        <p class="assistant-note">Your messages and this page's public data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the full interactive console above.</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
           <div class="assistant-panels">
@@ -365,7 +442,7 @@
   </div>
 
   <!-- Fixed Bottom Telemetry Bar -->
-  <footer class="bottom-bar" aria-label="Live system telemetry">
+  <footer class="bottom-bar">
     <div class="bottom-left">
       <span>■ LIVE EDGE · 4 SOVEREIGN SHELTERS</span>
       <span id="bar-stage-status">STAGE 01 READY</span>
@@ -381,67 +458,67 @@
     </div>
   </footer>
 
-  <!-- Judge & Security Audit Drawer -->
+  <!-- Slide-Over Security Audit & Zero-CLI Shelter Kit Drawer (⌘K) -->
   <dialog id="audit-drawer" class="audit-drawer" aria-labelledby="audit-drawer-title">
     <div class="drawer-head">
       <div>
-        <span class="bracket-tag">[ JUDGE &amp; SECURITY AUDIT CONSOLE ]</span>
-        <h2 id="audit-drawer-title" class="pane-title" style="margin:0;">Cryptographic Proof, Wire Inspector &amp; Shelter Kit</h2>
+        <span class="bracket-tag">[ CRYPTOGRAPHIC AUDIT · WIRE INSPECTOR · ZERO-CLI SHELTER KIT ]</span>
+        <h2 id="audit-drawer-title" style="font-family:var(--serif);font-size:32px;font-weight:400;margin:0;">Security Audit &amp; Wire Proof</h2>
       </div>
       <button type="button" id="audit-drawer-close" class="btn-outline">CLOSE [ESC]</button>
     </div>
 
     <div class="drawer-grid">
-      <div class="drawer-card">
-        <h3>1. Sealed <code>sly_data</code> &amp; Exact Wire Log</h3>
+      <section class="drawer-card">
+        <h3>1. Live sly_data vs. Wire Inspector</h3>
         <div id="sly-vault-box" class="vault-box"></div>
         <ul id="wire-log-list" class="wire-list"></ul>
-      </div>
+      </section>
 
-      <div class="drawer-card">
-        <h3>2. Adversarial Tests &amp; Live Shelter JWKS</h3>
-        <p class="muted">Test how shelter Cloudflare Edge Workers block wildcard scrapers and unauthorized strangers, and verify the shelter-signed ES256 pass live against <code>/.well-known/jwks.json</code>.</p>
+      <section class="drawer-card">
+        <h3>2. Adversarial &amp; ES256 Tamper Tests</h3>
+        <p class="muted">Trigger real attacks against the Hub and Edge Workers to verify 100% refusal and 1-byte tamper detection.</p>
         <div class="form-actions">
-          <button type="button" id="trap-attack-btn" class="btn-outline">SCRAPER ATTACK</button>
-          <button type="button" id="abusive-challenge-btn" class="btn-outline">WRONG SECRET</button>
-          <button type="button" id="verify-jws-btn" class="btn-solid">VERIFY SHELTER JWKS</button>
+          <button type="button" id="trap-attack-btn" class="btn-outline">SIMULATE SCRAPER</button>
+          <button type="button" id="abusive-challenge-btn" class="btn-outline">WRONG SECRET TEST</button>
+          <button type="button" id="verify-jws-btn" class="btn-solid">VERIFY ES256 JWKS</button>
           <button type="button" id="tamper-jws-btn" class="btn-outline">1-BYTE TAMPER TEST</button>
         </div>
-        <div id="audit-proof-out" class="vault-box mono" style="margin-top:12px;">No security test run yet.</div>
-      </div>
+        <p id="audit-proof-out" class="mono" style="margin-top:14px;"></p>
+      </section>
 
-      <div class="drawer-card drawer-card-full">
-        <h3>3. LanternLine Shelter Kit (MIT · Zero-CLI Volunteer Intake Exporter)</h3>
+      <section class="drawer-card drawer-card-full">
+        <h3>3. Zero-CLI Shelter Kit (Browser Intake Exporter)</h3>
+        <p class="muted">NGOs and school gyms generate a sovereign Open Agentic Web node right in the browser — zero child names ever exported.</p>
         <div class="kit-grid">
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            <label>Shelter Name <input type="text" id="kit-shelter-name" value="Red Cross North Camp"></label>
-            <label>Zone / Desk <input type="text" id="kit-shelter-zone" value="Zone 2 — Desk A"></label>
-            <label>Local Intake CSV (0 bytes uploaded; offline-to-edge sync bundle)
-              <textarea id="kit-csv-input" rows="4">intakeRef,ageBand,exactAge,clothingColor,clothingItem,languages,foundZone,firstInitial
-RCN-01,4-6,5,yellow,raincoat,english|spanish,sector-2,m
-RCN-02,7-9,8,blue,hoodie,english|french,sector-2,r</textarea>
+          <div class="form-grid">
+            <label>Shelter Name<input type="text" id="kit-shelter-name" value="Red Cross North Civic Shelter"></label>
+            <label>Zone<input type="text" id="kit-shelter-zone" value="Zone 2 — Civic Plaza"></label>
+            <label class="full-span">Local Intake CSV (stays strictly in browser)
+              <textarea id="kit-csv-input" rows="4">ageBand,clothingColor,language,lastSeenZone,firstInitial
+4-6,yellow,english,sector-2,M
+7-9,blue,spanish,sector-2,S</textarea>
             </label>
-            <div class="form-actions">
-              <button type="button" id="kit-generate-btn" class="btn-solid">BUILD NODE PREVIEW</button>
-              <button type="button" id="kit-download-btn" class="btn-outline" disabled>DOWNLOAD BUNDLE (.JSON)</button>
+            <div class="form-actions full-span">
+              <button type="button" id="kit-generate-btn" class="btn-solid">GENERATE SOVEREIGN NODE JSON</button>
+              <button type="button" id="kit-download-btn" class="btn-outline" disabled>DOWNLOAD BUNDLE</button>
             </div>
           </div>
-          <pre id="kit-preview-out" class="kit-pre">Click "BUILD NODE PREVIEW" to generate a Stage-1-conformant shelter manifest locally.</pre>
+          <pre id="kit-preview-out" class="kit-pre">Click "Generate Sovereign Node JSON" to preview the zero-PII Open Agentic Web shelter bundle.</pre>
         </div>
-      </div>
+      </section>
     </div>
   </dialog>
 
-  <dialog id="shortcuts-dialog" class="shortcuts-modal" style="max-width:440px;">
-    <span class="bracket-tag">[ KEYBOARD COMMANDS ]</span>
-    <h2 class="pane-title">Shortcuts</h2>
-    <ul style="list-style:none;padding:0;margin:14px 0 18px;display:flex;flex-direction:column;gap:8px;">
-      <li><strong>S</strong> — Pulse all 4 sovereign shelters (Stage 1)</li>
-      <li><strong>J / ⌘K</strong> — Open Judge &amp; Security Audit Drawer</li>
-      <li><strong>T</strong> — Invert Black / Paper White theme</li>
-      <li><strong>?</strong> — Open this reference</li>
-    </ul>
-    <button type="button" id="shortcuts-close-btn" class="btn-solid">CLOSE</button>
+  <dialog id="shortcuts-dialog" class="shortcuts-modal" aria-labelledby="shortcuts-title">
+    <h2 id="shortcuts-title" style="font-family:var(--serif);font-size:28px;font-weight:400;margin:0 0 12px;">Keyboard Shortcuts</h2>
+    <p class="mono"><strong>⌘K / J</strong> — Toggle Security Audit &amp; Shelter Kit Drawer</p>
+    <p class="mono"><strong>S</strong> — Pulse 4 Shelters (Stage 1 Constant-Shape Scan)</p>
+    <p class="mono"><strong>T</strong> — Invert Monochrome Theme (Obsidian / Paper)</p>
+    <p class="mono"><strong>?</strong> — Open Keyboard Shortcuts</p>
+    <div class="form-actions">
+      <button type="button" id="shortcuts-close-btn" class="btn-solid">CLOSE</button>
+    </div>
   </dialog>
 </body>
 </html>

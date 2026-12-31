@@ -1,7 +1,7 @@
 // LanternLine 3D Topographic Disaster Relief Map & Sovereign 4-Shelter Mesh
-// Full-bleed monochrome architectural 3D relief terrain centered in panoramic front-isometric view,
-// coastal storm-surge contours, relief shuttle corridors, interactive drag-to-orbit camera,
-// 4 clickable sovereign shelter beacons, and animated parabolic cryptographic packet arcs.
+// High-contrast, full-frame monochrome architectural 3D relief terrain with layered elevation ridges,
+// coastal storm-surge contour rings, HUD compass/grid framing, relief shuttle corridors,
+// interactive 360-degree drag-to-orbit camera, 4 clickable sovereign shelter beacons, and live packet arcs.
 
 export class TacticalTerrain3D {
   constructor(canvas, shelters, onSelectShelter) {
@@ -10,11 +10,10 @@ export class TacticalTerrain3D {
     this.shelters = shelters;
     this.onSelectShelter = onSelectShelter;
 
-    this.baseYaw = 0.0;
-    this.yaw = 0.0;
-    this.pitch = 0.64;
-    this.targetYaw = 0.0;
-    this.targetPitch = 0.64;
+    this.yaw = -0.18;
+    this.pitch = 0.74;
+    this.targetYaw = -0.18;
+    this.targetPitch = 0.74;
     this.autoSway = true;
     this.motion = true;
     this.dragging = false;
@@ -26,16 +25,15 @@ export class TacticalTerrain3D {
     this.beams = [];
     this.t = 0;
 
-    // Symmetrical panoramic layout across the coastal relief basin — all 4 shelters + Hub cleanly framed
+    // Symmetrical panoramic layout across Port Meridian coastal basin
     this.positions = {
-      hub: { x: 0.0, z: 0.02, label: "HUB · SLY_DATA", sub: "0 BYTES PII" },
-      "st-jude-gym": { x: -0.96, z: -0.32, label: "01 · HARBORVIEW GYM", sub: "ZONE 4 · DESK B" },
-      "district-triage": { x: 0.96, z: -0.30, label: "02 · MERCY TRIAGE", sub: "ZONE 3 · PEDIATRIC" },
-      "railway-camp": { x: -0.82, z: 0.34, label: "03 · CENTRAL RAIL", sub: "PLATFORM 1" },
-      "community-hall": { x: 0.82, z: 0.34, label: "04 · SOUTHGATE HALL", sub: "ZONE 5 · SOUTH" },
+      hub: { x: 0.0, z: 0.04, label: "HUB · SLY_DATA", sub: "0 BYTES PII" },
+      "st-jude-gym": { x: -0.82, z: -0.36, label: "01 · HARBORVIEW GYM", sub: "ZONE 4 · DESK B" },
+      "district-triage": { x: 0.82, z: -0.34, label: "02 · MERCY TRIAGE", sub: "ZONE 3 · PEDIATRIC" },
+      "railway-camp": { x: -0.74, z: 0.42, label: "03 · CENTRAL RAIL", sub: "PLATFORM 1" },
+      "community-hall": { x: 0.74, z: 0.42, label: "04 · SOUTHGATE HALL", sub: "ZONE 5 · SOUTH" },
     };
 
-    // Relief shuttle corridors connecting shelters
     this.corridors = [
       ["st-jude-gym", "railway-camp"],
       ["district-triage", "community-hall"],
@@ -53,8 +51,8 @@ export class TacticalTerrain3D {
   _resize() {
     const rect = this.canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.w = Math.max(320, rect.width || window.innerWidth);
-    this.h = Math.max(240, rect.height || 360);
+    this.w = Math.max(320, rect.width || 720);
+    this.h = Math.max(340, rect.height || 440);
     this.canvas.width = Math.round(this.w * dpr);
     this.canvas.height = Math.round(this.h * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -73,8 +71,8 @@ export class TacticalTerrain3D {
       const dy = e.clientY - this.lastY;
       this.lastX = e.clientX;
       this.lastY = e.clientY;
-      this.targetYaw += dx * 0.0055;
-      this.targetPitch = Math.max(0.32, Math.min(1.05, this.targetPitch + dy * 0.0045));
+      this.targetYaw += dx * 0.006;
+      this.targetPitch = Math.max(0.38, Math.min(1.12, this.targetPitch + dy * 0.005));
     });
     window.addEventListener("pointerup", () => {
       this.dragging = false;
@@ -84,7 +82,7 @@ export class TacticalTerrain3D {
       const mx = e.clientX - rect.left;
       const my = e.clientY - rect.top;
       for (const b of this.projectedBeacons) {
-        if (Math.hypot(mx - b.x, my - b.y) < 30) {
+        if (Math.hypot(mx - b.x, my - b.y) < 34) {
           this.selectedShelterId = b.id;
           this.onSelectShelter?.(b.id);
           return;
@@ -98,8 +96,8 @@ export class TacticalTerrain3D {
   }
 
   resetCamera() {
-    this.targetYaw = 0.0;
-    this.targetPitch = 0.64;
+    this.targetYaw = -0.18;
+    this.targetPitch = 0.74;
     this.autoSway = true;
   }
 
@@ -112,26 +110,28 @@ export class TacticalTerrain3D {
 
   triggerStage1Pulse() {
     for (const id of ["st-jude-gym", "district-triage", "railway-camp", "community-hall"]) {
-      this.beams.push({ from: "hub", to: id, p: 0, speed: 0.02, mode: "stage1" });
+      this.beams.push({ from: "hub", to: id, p: 0, speed: 0.022, mode: "stage1" });
     }
   }
 
   triggerStage2Lock(shelterId) {
-    this.beams.push({ from: "hub", to: shelterId, p: 0, speed: 0.016, mode: "verified" });
+    this.beams.push({ from: "hub", to: shelterId, p: 0, speed: 0.017, mode: "verified" });
   }
 
   triggerAttackDeflect() {
-    this.beams.push({ from: "st-jude-gym", to: "hub", p: 0, speed: 0.028, mode: "attack" });
+    for (const id of ["st-jude-gym", "district-triage", "railway-camp", "community-hall"]) {
+      this.beams.push({ from: id, to: "hub", p: 0, speed: 0.03, mode: "attack" });
+    }
   }
 
   _elevation(x, z) {
-    const floodBasin = -0.09 * Math.exp(-(x * x * 1.9 + z * z * 2.8));
-    const terrain =
-      0.085 * Math.sin(x * 2.8) * Math.cos(z * 2.9) +
-      0.045 * Math.cos((x - z) * 3.8) +
-      0.022 * Math.sin((x + z) * 5.6);
-    const surgeWave = 0.01 * Math.sin(x * 9 + this.t * 1.3) * Math.cos(z * 7 - this.t * 0.9);
-    return floodBasin + terrain + surgeWave;
+    const floodBasin = -0.16 * Math.exp(-(x * x * 1.8 + z * z * 2.2));
+    const ridge =
+      0.14 * Math.sin(x * 2.7) * Math.cos(z * 2.5) +
+      0.075 * Math.cos((x - z) * 3.6) +
+      0.032 * Math.sin((x + z) * 5.2);
+    const surgeWave = 0.015 * Math.sin(x * 8 + this.t * 1.5) * Math.cos(z * 7 - this.t);
+    return floodBasin + ridge + surgeWave;
   }
 
   _project(x, y, z) {
@@ -145,14 +145,48 @@ export class TacticalTerrain3D {
     const y2 = y * cp - z1 * sp;
     const z2 = y * sp + z1 * cp;
 
-    const camDist = 3.15;
-    const scale = Math.min(this.w * 0.66, this.h * 1.68) / (camDist + z2);
+    const camDist = 2.42;
+    const scale = Math.min(this.w * 0.72, this.h * 1.48) / (camDist + z2);
     return {
       x: this.w * 0.5 + x1 * scale,
-      y: this.h * 0.54 - y2 * scale,
+      y: this.h * 0.53 - y2 * scale,
       z: z2,
       scale,
     };
+  }
+
+  _drawHudChrome(ctx, fg) {
+    // Crisp architectural corner crosshairs & compass indicator
+    ctx.strokeStyle = `rgba(${fg}, 0.28)`;
+    ctx.lineWidth = 1;
+    const m = 12;
+    const len = 10;
+    const corners = [
+      [m, m, 1, 1],
+      [this.w - m, m, -1, 1],
+      [m, this.h - m, 1, -1],
+      [this.w - m, this.h - m, -1, -1],
+    ];
+    for (const [cx, cy, dx, dy] of corners) {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + dy * len);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx + dx * len, cy);
+      ctx.stroke();
+    }
+
+    // Top-right tactical compass readout
+    const deg = (((-this.yaw * 180) / Math.PI) % 360 + 360) % 360;
+    ctx.font = `600 9.5px "JetBrains Mono", ui-monospace, monospace`;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "top";
+    ctx.fillStyle = `rgba(${fg}, 0.58)`;
+    ctx.fillText(`AZIMUTH ${String(Math.round(deg)).padStart(3, "0")}° · ELEV ${Math.round(this.pitch * 57)}°`, this.w - 18, 16);
+
+    // Top-left tactical basin header
+    ctx.textAlign = "left";
+    ctx.fillStyle = `rgba(${fg}, 0.85)`;
+    ctx.fillText("LIVE 3D COASTAL RELIEF · PORT MERIDIAN BASIN", 18, 16);
   }
 
   _loop() {
@@ -160,7 +194,7 @@ export class TacticalTerrain3D {
     if (this.motion) {
       this.t += 0.016;
       if (this.autoSway) {
-        this.targetYaw = Math.sin(this.t * 0.28) * 0.11;
+        this.targetYaw = -0.18 + Math.sin(this.t * 0.26) * 0.14;
       }
     }
     this.yaw += (this.targetYaw - this.yaw) * 0.08;
@@ -171,42 +205,63 @@ export class TacticalTerrain3D {
     const fg = isLight ? "7,7,7" : "244,244,240";
     ctx.clearRect(0, 0, this.w, this.h);
 
-    // 1. Centered panoramic 3D topographic wireframe terrain
-    const NX = 36;
-    const NZ = 20;
-    ctx.lineWidth = 0.8;
+    this._drawHudChrome(ctx, fg);
+
+    // 1. High-contrast 3D topographic wireframe terrain filling the stage
+    const NX = 32;
+    const NZ = 22;
 
     for (let i = 0; i <= NX; i += 1) {
-      const u = (i / NX) * 2.7 - 1.35;
+      const u = (i / NX) * 2.36 - 1.18;
       ctx.beginPath();
       for (let j = 0; j <= NZ; j += 1) {
-        const v = (j / NZ) * 1.32 - 0.66;
+        const v = (j / NZ) * 1.56 - 0.78;
         const p = this._project(u, this._elevation(u, v), v);
         if (j === 0) ctx.moveTo(p.x, p.y);
         else ctx.lineTo(p.x, p.y);
       }
-      ctx.strokeStyle = `rgba(${fg}, ${i % 6 === 0 ? 0.26 : 0.085})`;
+      const isMajor = i % 4 === 0;
+      ctx.lineWidth = isMajor ? 1.15 : 0.7;
+      ctx.strokeStyle = `rgba(${fg}, ${isMajor ? 0.36 : 0.14})`;
       ctx.stroke();
     }
 
     for (let j = 0; j <= NZ; j += 1) {
-      const v = (j / NZ) * 1.32 - 0.66;
+      const v = (j / NZ) * 1.56 - 0.78;
       ctx.beginPath();
       for (let i = 0; i <= NX; i += 1) {
-        const u = (i / NX) * 2.7 - 1.35;
+        const u = (i / NX) * 2.36 - 1.18;
         const p = this._project(u, this._elevation(u, v), v);
         if (i === 0) ctx.moveTo(p.x, p.y);
         else ctx.lineTo(p.x, p.y);
       }
-      ctx.strokeStyle = `rgba(${fg}, ${j % 5 === 0 ? 0.26 : 0.085})`;
+      const isMajor = j % 4 === 0;
+      ctx.lineWidth = isMajor ? 1.15 : 0.7;
+      ctx.strokeStyle = `rgba(${fg}, ${isMajor ? 0.36 : 0.14})`;
       ctx.stroke();
     }
 
-    // 2. Relief shuttle corridors on terrain surface (dashed architectural vector paths)
+    // 2. Concentric flood-basin sonar rings centered on Hub
+    for (const rad of [0.28, 0.56, 0.88]) {
+      ctx.beginPath();
+      for (let a = 0; a <= 48; a += 1) {
+        const theta = (a / 48) * Math.PI * 2;
+        const x = Math.cos(theta) * rad;
+        const z = Math.sin(theta) * rad * 0.78;
+        const pt = this._project(x, this._elevation(x, z) + 0.008, z);
+        if (a === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.strokeStyle = `rgba(${fg}, 0.22)`;
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+    }
+
+    // 3. Relief shuttle corridors on terrain surface (dashed architectural vector paths)
     ctx.save();
-    ctx.setLineDash([4, 5]);
-    ctx.lineWidth = 1.05;
-    ctx.strokeStyle = `rgba(${fg}, 0.3)`;
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 1.25;
+    ctx.strokeStyle = `rgba(${fg}, 0.42)`;
     for (const [aId, bId] of this.corridors) {
       const a = this.positions[aId];
       const b = this.positions[bId];
@@ -215,7 +270,7 @@ export class TacticalTerrain3D {
         const k = s / 18;
         const x = a.x + (b.x - a.x) * k;
         const z = a.z + (b.z - a.z) * k;
-        const pt = this._project(x, this._elevation(x, z) + 0.012, z);
+        const pt = this._project(x, this._elevation(x, z) + 0.014, z);
         if (s === 0) ctx.moveTo(pt.x, pt.y);
         else ctx.lineTo(pt.x, pt.y);
       }
@@ -223,27 +278,27 @@ export class TacticalTerrain3D {
     }
     ctx.restore();
 
-    // 3. Static faint sovereign mesh arcs from Hub to all 4 shelters
+    // 4. Sovereign mesh arcs from Hub to all 4 shelters
     for (const id of ["st-jude-gym", "district-triage", "railway-camp", "community-hall"]) {
       const a = this.positions.hub;
       const c = this.positions[id];
       const st = this.shelterStates.get(id) || "IDLE";
       ctx.beginPath();
-      for (let s = 0; s <= 24; s += 1) {
-        const k = s / 24;
+      for (let s = 0; s <= 26; s += 1) {
+        const k = s / 26;
         const x = a.x + (c.x - a.x) * k;
         const z = a.z + (c.z - a.z) * k;
-        const arcY = this._elevation(x, z) + Math.sin(k * Math.PI) * 0.26;
+        const arcY = this._elevation(x, z) + Math.sin(k * Math.PI) * 0.34;
         const pt = this._project(x, arcY, z);
         if (s === 0) ctx.moveTo(pt.x, pt.y);
         else ctx.lineTo(pt.x, pt.y);
       }
-      ctx.strokeStyle = st === "VERIFIED_MATCH" ? `rgba(${fg}, 0.92)` : `rgba(${fg}, 0.22)`;
-      ctx.lineWidth = st === "VERIFIED_MATCH" ? 1.8 : 0.95;
+      ctx.strokeStyle = st === "VERIFIED_MATCH" ? `rgba(${fg}, 0.98)` : `rgba(${fg}, 0.34)`;
+      ctx.lineWidth = st === "VERIFIED_MATCH" ? 2.4 : 1.15;
       ctx.stroke();
     }
 
-    // 4. Animated live cryptographic packet beams
+    // 5. Animated live cryptographic packet beams
     for (let i = this.beams.length - 1; i >= 0; i -= 1) {
       const b = this.beams[i];
       b.p += b.speed;
@@ -259,29 +314,29 @@ export class TacticalTerrain3D {
         const k = (s / 24) * b.p;
         const x = a.x + (c.x - a.x) * k;
         const z = a.z + (c.z - a.z) * k;
-        const arcY = this._elevation(x, z) + Math.sin(k * Math.PI) * 0.34;
+        const arcY = this._elevation(x, z) + Math.sin(k * Math.PI) * 0.42;
         const pt = this._project(x, arcY, z);
         headPt = pt;
         if (s === 0) ctx.moveTo(pt.x, pt.y);
         else ctx.lineTo(pt.x, pt.y);
       }
-      ctx.setLineDash(b.mode === "attack" ? [4, 4] : []);
-      ctx.strokeStyle = `rgba(${fg}, 0.98)`;
-      ctx.lineWidth = b.mode === "verified" ? 2.4 : 1.6;
+      ctx.setLineDash(b.mode === "attack" ? [5, 4] : []);
+      ctx.strokeStyle = `rgba(${fg}, 1)`;
+      ctx.lineWidth = b.mode === "verified" ? 3 : 2;
       ctx.stroke();
       ctx.setLineDash([]);
       if (headPt) {
         ctx.fillStyle = `rgb(${fg})`;
-        ctx.fillRect(headPt.x - 3, headPt.y - 3, 6, 6);
+        ctx.fillRect(headPt.x - 4, headPt.y - 4, 8, 8);
       }
     }
 
-    // 5. Sovereign Shelter Beacons & Hub Seal (sorted back-to-front by projected depth)
+    // 6. Sovereign Shelter Beacons & Hub Seal (back-to-front depth sort)
     this.projectedBeacons = [];
     const entries = Object.entries(this.positions).map(([id, pos]) => {
       const baseY = this._elevation(pos.x, pos.z);
       const st = this.shelterStates.get(id) || (id === "hub" ? "HUB" : "IDLE");
-      const h = id === "hub" ? 0.28 : st === "VERIFIED_MATCH" ? 0.34 : 0.20;
+      const h = id === "hub" ? 0.34 : st === "VERIFIED_MATCH" ? 0.42 : 0.26;
       const pBase = this._project(pos.x, baseY, pos.z);
       const pTop = this._project(pos.x, baseY + h, pos.z);
       return { id, pos, st, pBase, pTop };
@@ -290,70 +345,90 @@ export class TacticalTerrain3D {
 
     for (const { id, pos, st, pBase, pTop } of entries) {
       // Ground anchor crosshair
-      ctx.strokeStyle = `rgba(${fg}, 0.42)`;
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = `rgba(${fg}, 0.55)`;
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.moveTo(pBase.x - 5, pBase.y);
-      ctx.lineTo(pBase.x + 5, pBase.y);
-      ctx.moveTo(pBase.x, pBase.y - 5);
-      ctx.lineTo(pBase.x, pBase.y + 5);
+      ctx.moveTo(pBase.x - 6, pBase.y);
+      ctx.lineTo(pBase.x + 6, pBase.y);
+      ctx.moveTo(pBase.x, pBase.y - 6);
+      ctx.lineTo(pBase.x, pBase.y + 6);
       ctx.stroke();
 
       // Vertical beacon mast
       ctx.beginPath();
       ctx.moveTo(pBase.x, pBase.y);
       ctx.lineTo(pTop.x, pTop.y);
-      ctx.strokeStyle = `rgba(${fg}, ${st === "VERIFIED_MATCH" || id === "hub" ? 0.98 : 0.56})`;
-      ctx.lineWidth = st === "VERIFIED_MATCH" || id === "hub" ? 2 : 1.2;
+      ctx.strokeStyle = `rgba(${fg}, ${st === "VERIFIED_MATCH" || id === "hub" ? 1 : 0.72})`;
+      ctx.lineWidth = st === "VERIFIED_MATCH" || id === "hub" ? 2.4 : 1.5;
       ctx.stroke();
 
-      // Center [LL] monogram on hub, stark architectural squares on shelters
       if (id === "hub") {
         ctx.fillStyle = `rgb(${fg})`;
-        ctx.fillRect(pTop.x - 14, pTop.y - 14, 28, 28);
+        ctx.fillRect(pTop.x - 16, pTop.y - 16, 32, 32);
         ctx.fillStyle = isLight ? "#f4f4f0" : "#050505";
-        ctx.font = `600 11px "JetBrains Mono", ui-monospace, monospace`;
+        ctx.font = `600 12px "JetBrains Mono", ui-monospace, monospace`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText("LL", pTop.x, pTop.y + 0.5);
       } else {
-        const sz = st === "VERIFIED_MATCH" ? 11 : 8;
+        const sz = st === "VERIFIED_MATCH" ? 13 : 10;
         ctx.fillStyle = st === "VERIFIED_MATCH" ? `rgb(${fg})` : (isLight ? "#f4f4f0" : "#050505");
         ctx.strokeStyle = `rgb(${fg})`;
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 2;
         ctx.fillRect(pTop.x - sz / 2, pTop.y - sz / 2, sz, sz);
         ctx.strokeRect(pTop.x - sz / 2, pTop.y - sz / 2, sz, sz);
       }
 
-      // Expanding square sonar ring on active / verified nodes
+      // Expanding square sonar pulse
       if (id === "hub" || st === "VERIFIED_MATCH" || st === "CHALLENGE_REQUIRED") {
-        const phase = (this.t * 16 + id.length * 5) % 26;
-        ctx.strokeStyle = `rgba(${fg}, ${(1 - phase / 26) * 0.72})`;
-        ctx.lineWidth = 1;
-        const r = 10 + phase;
+        const phase = (this.t * 18 + id.length * 5) % 28;
+        ctx.strokeStyle = `rgba(${fg}, ${(1 - phase / 28) * 0.8})`;
+        ctx.lineWidth = 1.2;
+        const r = 12 + phase;
         ctx.strokeRect(pTop.x - r, pTop.y - r, r * 2, r * 2);
       }
 
-      // Dynamic outward label alignment so labels never collide with center or clip edges
+      // High-contrast boxed label tag
+      ctx.font = `600 10px "JetBrains Mono", ui-monospace, monospace`;
+      const tag = id === "hub"
+        ? `[ ${pos.label} · ${pos.sub} ]`
+        : st === "VERIFIED_MATCH"
+          ? `[ ${pos.label} · VERIFIED ]`
+          : `[ ${pos.label} ]`;
+      const tagW = ctx.measureText(tag).width + 12;
+
       if (id === "hub") {
+        ctx.fillStyle = isLight ? "rgba(244,244,240,0.9)" : "rgba(5,5,5,0.88)";
+        ctx.fillRect(pTop.x - tagW / 2, pTop.y - 38, tagW, 18);
+        ctx.strokeStyle = `rgba(${fg}, 0.6)`;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(pTop.x - tagW / 2, pTop.y - 38, tagW, 18);
         ctx.textAlign = "center";
-        ctx.textBaseline = "bottom";
-        ctx.font = `600 10px "JetBrains Mono", ui-monospace, monospace`;
-        ctx.fillStyle = `rgba(${fg}, 0.96)`;
-        ctx.fillText(`[ ${pos.label} · ${pos.sub} ]`, pTop.x, pTop.y - 20);
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = `rgb(${fg})`;
+        ctx.fillText(tag, pTop.x, pTop.y - 29);
       } else {
         const onLeft = pTop.x < this.w * 0.5;
-        const lx = pTop.x + (onLeft ? -14 : 14);
-        ctx.textAlign = onLeft ? "right" : "left";
+        const boxX = onLeft ? Math.max(12, pTop.x - tagW - 12) : Math.min(this.w - tagW - 12, pTop.x + 12);
+        const boxY = pTop.y - 16;
+
+        ctx.fillStyle = st === "VERIFIED_MATCH"
+          ? `rgb(${fg})`
+          : isLight ? "rgba(244,244,240,0.92)" : "rgba(8,8,8,0.9)";
+        ctx.fillRect(boxX, boxY, tagW, 20);
+        ctx.strokeStyle = `rgba(${fg}, ${st === "VERIFIED_MATCH" ? 1 : 0.45})`;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(boxX, boxY, tagW, 20);
+
+        ctx.textAlign = "left";
         ctx.textBaseline = "middle";
-        ctx.font = `600 10px "JetBrains Mono", ui-monospace, monospace`;
-        const tag = st === "VERIFIED_MATCH" ? `[ ${pos.label} · VERIFIED ]` : `[ ${pos.label} ]`;
-        ctx.fillStyle = `rgba(${fg}, ${st === "VERIFIED_MATCH" ? 0.98 : 0.84})`;
-        ctx.fillText(tag, lx, pTop.y - 5);
+        ctx.fillStyle = st === "VERIFIED_MATCH" ? (isLight ? "#f4f4f0" : "#050505") : `rgb(${fg})`;
+        ctx.fillText(tag, boxX + 6, boxY + 10);
 
         ctx.font = `400 9px "JetBrains Mono", ui-monospace, monospace`;
-        ctx.fillStyle = `rgba(${fg}, 0.5)`;
-        ctx.fillText(pos.sub, lx, pTop.y + 8);
+        ctx.fillStyle = `rgba(${fg}, 0.62)`;
+        ctx.fillText(pos.sub, boxX + 2, boxY + 30);
+
         this.projectedBeacons.push({ id, x: pTop.x, y: pTop.y });
       }
     }
