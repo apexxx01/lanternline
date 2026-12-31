@@ -1,0 +1,13 @@
+intakeRef,ageBand,exactAge,clothingColor,clothingItem,languages,foundZone,firstInitial,status,checkedInAt
+DGT-101,7-9,8,blue,wet t-shirt,kannada|english,sector-3,r,triage-stable,06:50 IST
+DGT-102,0-3,2,yellow,onesie,kannada,sector-3,m,pediatric-observation,07:02 IST
+DGT-103,4-6,5,green,hoodie,tamil|english,sector-2,k,triage-stable,07:10 IST
+DGT-104,10-12,11,white,school shirt,hindi|english,sector-1,p,triage-stable,07:19 IST
+DGT-105,13-17,15,black,jacket,telugu|kannada,bus-depot,v,triage-stable,07:28 IST
+DGT-106,4-6,6,pink,sweater,kannada,sector-3,s,triage-stable,07:35 IST
+DGT-107,7-9,9,grey,windbreaker,malayalam|english,sector-2,n,triage-stable,07:44 IST
+DGT-108,10-12,10,orange,raincoat,urdu|hindi,sector-1,z,triage-stable,07:51 IST
+DGT-109,0-3,3,blue,blanket,kannada,sector-3,d,pediatric-observation,08:03 IST
+DGT-110,13-17,14,green,jersey,english|marathi,railway-station,t,triage-stable,08:11 IST
+DGT-111,4-6,4,white,cardigan,telugu,sector-5,l,triage-stable,08:19 IST
+DGT-112,10-12,12,grey,sweatshirt,hindi|kannada,sector-2,b,triage-stable,08:25 IST

@@ -1,0 +1,80 @@
+{
+  "brand": "District General Triage",
+  "networks": [
+    {
+      "name": "district_triage_shelter",
+      "front_man": "district_triage_shelter_agent",
+      "hocon": "./district_triage_shelter.network.json",
+      "description": "Zero-roster-leakage emergency shelter node for District General Triage (Sector 3 — Hospital Road). Answers scoped blind-match queries with a signed 0-3 tier and places confirmed 30-minute Pediatric Intake Window 2 callback holds.",
+      "tags": [
+        "agentified-website",
+        "humanitarian",
+        "reunification",
+        "privacy-preserving"
+      ],
+      "sample_queries": [
+        "What are District General Triage's hours, address, and verification rules?",
+        "Check for a blind match: age band 7-9, red jacket, speaks Kannada, last seen in sector-4.",
+        "Place a coordinator callback hold for guardian Meera once we have a Tier 2 or Tier 3 match token.",
+        "Can you list all the children currently staying at District General Triage?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Sovereign shelter node: local blind matching and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "lanternline-agent-mcp/v1",
+    "network": "district_triage_shelter",
+    "front_man": "district_triage_shelter_agent",
+    "available": false,
+    "reason": "This is a static sovereign shelter bundle."
+  },
+  "theme": {
+    "primary": "#06b6d4"
+  },
+  "linking": {
+    "protocol": "lanternline-link/v1",
+    "exports": [
+      {
+        "network": "district_triage_shelter",
+        "front_man": "district_triage_shelter_agent",
+        "aliases": [
+          "district_triage_shelter",
+          "district_triage_shelter_agent"
+        ],
+        "url": "district_triage_shelter"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_shelter_state",
+      "check_blind_match",
+      "place_callback_hold"
+    ]
+  }
+}

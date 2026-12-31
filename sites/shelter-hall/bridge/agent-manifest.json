@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "koramangala_hall_shelter"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

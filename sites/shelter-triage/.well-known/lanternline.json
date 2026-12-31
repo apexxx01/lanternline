@@ -1,0 +1,18 @@
+{
+  "protocol": "lanternline-link/v1",
+  "exports": [
+    {
+      "network": "district_triage_shelter",
+      "front_man": "district_triage_shelter_agent",
+      "aliases": [
+        "district_triage_shelter",
+        "district_triage_shelter_agent"
+      ],
+      "url": "district_triage_shelter"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

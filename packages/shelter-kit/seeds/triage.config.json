@@ -1,0 +1,14 @@
+{
+  "shelterId": "district-triage",
+  "networkName": "district_triage_shelter",
+  "name": "District General Triage",
+  "zone": "Sector 3 — Hospital Road",
+  "address": "88 District Hospital Rd, Sector 3, Bengaluru 560024",
+  "coordinatorDesk": "Pediatric Intake Window 2",
+  "hotline": "+91-80-5550-0198 (Drill Line)",
+  "capacityStatus": "Open — 12 pediatric triage minors sheltered (synthetic drill data)",
+  "shuttleNote": "Ambulance & medical transfer link to Sector 4 shelters.",
+  "verificationRule": "Medical guardian ID + signed callback hold required at Pediatric Intake Window 2.",
+  "accentColor": "#06b6d4",
+  "accentSoft": "rgba(6, 182, 212, 0.16)"
+}

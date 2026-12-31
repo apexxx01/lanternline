@@ -1,0 +1,18 @@
+{
+  "protocol": "lanternline-link/v1",
+  "exports": [
+    {
+      "network": "koramangala_hall_shelter",
+      "front_man": "koramangala_hall_shelter_agent",
+      "aliases": [
+        "koramangala_hall_shelter",
+        "koramangala_hall_shelter_agent"
+      ],
+      "url": "koramangala_hall_shelter"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

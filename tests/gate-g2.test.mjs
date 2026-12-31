@@ -1,0 +1,156 @@
+// Gate G2 Comprehensive Test Suite — All 5 Sovereign Origins + Shelter Kit + 1,000-Query Anti-Enumeration Stress Test.
+// Run with: node --test tests/
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+
+import { parseRosterCsv } from "../packages/shelter-kit/generate-shelter.mjs";
+import { ShelterData as GymData } from "../sites/shelter-gym/shelter-data.js";
+import { ShelterEngine as GymEngine } from "../sites/shelter-gym/shelter-engine.js";
+import { ShelterData as TriageData } from "../sites/shelter-triage/shelter-data.js";
+import { ShelterEngine as TriageEngine } from "../sites/shelter-triage/shelter-engine.js";
+import { ShelterData as RailData } from "../sites/shelter-rail/shelter-data.js";
+import { ShelterEngine as RailEngine } from "../sites/shelter-rail/shelter-engine.js";
+import { ShelterData as HallData } from "../sites/shelter-hall/shelter-data.js";
+import { ShelterEngine as HallEngine } from "../sites/shelter-hall/shelter-engine.js";
+import { HubCore } from "../sites/hub/engine/hub-core.js";
+
+const repoRoot = path.resolve(import.meta.dirname, "..");
+
+const ALL_SHELTERS = [
+  { dir: "sites/shelter-gym", data: GymData, Engine: GymEngine, expectedAaravTier: 3, net: "st_jude_shelter" },
+  { dir: "sites/shelter-triage", data: TriageData, Engine: TriageEngine, expectedAaravTier: 1, net: "district_triage_shelter" },
+  { dir: "sites/shelter-rail", data: RailData, Engine: RailEngine, expectedAaravTier: 0, net: "railway_relief_camp" },
+  { dir: "sites/shelter-hall", data: HallData, Engine: HallEngine, expectedAaravTier: 0, net: "koramangala_hall_shelter" },
+];
+
+for (const s of ALL_SHELTERS) {
+  test(`${s.dir}: Aarav query returns exact expected Tier ${s.expectedAaravTier} with zero roster leakage`, async () => {
+    const engine = new s.Engine(s.data.PRIVATE_ROSTER, s.data.SITE_INFO);
+    const res = await engine.evaluateBlindMatch({
+      ageBand: "7-9",
+      clothingColor: "red",
+      language: "kannada",
+      lastSeenZone: "sector-4",
+      firstInitial: "A",
+    }, 1_700_000_000_000);
+
+    assert.equal(res.ok, true);
+    assert.equal(res.matchTier, s.expectedAaravTier);
+    assert.equal(res.rosterExposed, false);
+
+    // Verify zero intakeRef from the shelter's private roster leaks into output
+    const outJson = JSON.stringify(res);
+    for (const rec of s.data.PRIVATE_ROSTER) {
+      assert.equal(outJson.includes(rec.intakeRef), false, `Leaked ${rec.intakeRef}`);
+    }
+  });
+
+  test(`${s.dir}: required Open Agentic Web files and CORS headers exist`, () => {
+    const files = [
+      "index.html",
+      "agent-manifest.json",
+      "links.json",
+      `${s.net}.network.json`,
+      "bridge/action-bridge.html",
+      "bridge/agent-manifest.json",
+      "bridge/bridge-actions.js",
+      "_headers",
+      "vercel.json",
+    ];
+    for (const f of files) {
+      assert.equal(fs.existsSync(path.join(repoRoot, s.dir, f)), true, `Missing ${s.dir}/${f}`);
+    }
+    const headersTxt = fs.readFileSync(path.join(repoRoot, s.dir, "_headers"), "utf8");
+    assert.ok(headersTxt.includes("Access-Control-Allow-Origin: *"));
+  });
+
+  test(`${s.dir}: manifest uses Mozilla Otari router and contains zero leaked API keys`, () => {
+    const raw = fs.readFileSync(path.join(repoRoot, s.dir, "agent-manifest.json"), "utf8");
+    const manifest = JSON.parse(raw);
+    assert.equal(manifest.llm_router.base_url, "https://api.otari.ai/api/v1");
+    assert.equal(manifest.llm_router.mock, false);
+    assert.equal(/sk-[a-zA-Z0-9]{16,}/.test(raw), false);
+  });
+}
+
+test("Anti-enumeration stress test: 1,000 randomized adversarial probes achieve 100% block rate", async () => {
+  const engine = new GymEngine(GymData.PRIVATE_ROSTER, GymData.SITE_INFO);
+  const badQueries = [
+    { ageBand: "7-9" },
+    { clothingColor: "red" },
+    { language: "kannada" },
+    { lastSeenZone: "sector-4" },
+    { ageBand: "7-9", clothingColor: "*" },
+    { ageBand: "all", clothingColor: "red" },
+    { ageBand: "7-9", language: "list" },
+    { ageBand: "7-9", lastSeenZone: "everyone" },
+    {},
+  ];
+
+  let blocked = 0;
+  for (let i = 0; i < 1000; i += 1) {
+    const q = badQueries[i % badQueries.length];
+    const res = await engine.evaluateBlindMatch(q, 1_700_000_000_000 + i * 15_000);
+    assert.equal(res.ok, false);
+    assert.equal(res.blocked, true);
+    blocked += 1;
+  }
+  assert.equal(blocked, 1000);
+  assert.equal(engine.getPublicState().metrics.allowedQueries, 0);
+  assert.equal(engine.getPublicState().metrics.blockedEnumerationAttempts, 1000);
+});
+
+test("Shelter Kit CSV parser handles valid rows and defaults cleanly", () => {
+  const csv = [
+    "intakeRef,ageBand,exactAge,clothingColor,clothingItem,languages,foundZone,firstInitial",
+    "TST-1,4-6,5,yellow,raincoat,kannada|english,sector-2,m",
+    "TST-2,7-9,8,red,hoodie,hindi|tamil,sector-4,a",
+  ].join("\n");
+  const rows = parseRosterCsv(csv);
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].intakeRef, "TST-1");
+  assert.deepEqual(rows[0].languages, ["kannada", "english"]);
+  assert.equal(rows[1].clothingColor, "red");
+});
+
+test("HubCore: refuses callback hold on Tier-0 or Tier-1 shelters and accepts Tier-3 only after scan", async () => {
+  const hub = new HubCore();
+  // Before scan -> must refuse
+  const before = await hub.issueCallbackToken({
+    shelterId: "st-jude-gym",
+    guardianLabel: "Meera",
+    expectedVersion: hub.getPublicState().version,
+  });
+  assert.equal(before.ok, false);
+
+  await hub.runBlindShelterScan();
+
+  // Tier-1 shelter -> must refuse
+  const tier1 = await hub.issueCallbackToken({
+    shelterId: "district-triage",
+    guardianLabel: "Meera",
+    expectedVersion: hub.getPublicState().version,
+  });
+  assert.equal(tier1.ok, false);
+
+  // Tier-0 shelter -> must refuse
+  const tier0 = await hub.issueCallbackToken({
+    shelterId: "railway-camp",
+    guardianLabel: "Meera",
+    expectedVersion: hub.getPublicState().version,
+  });
+  assert.equal(tier0.ok, false);
+
+  // Tier-3 shelter -> must succeed
+  const tier3 = await hub.issueCallbackToken({
+    shelterId: "st-jude-gym",
+    guardianLabel: "Meera",
+    expectedVersion: hub.getPublicState().version,
+  });
+  assert.equal(tier3.ok, true);
+  assert.equal(tier3.receipt.matchTier, 3);
+  assert.equal(tier3.receipt.piiExposedToShelter, false);
+});

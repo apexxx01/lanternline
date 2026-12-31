@@ -1,0 +1,7 @@
+{
+  "protocol": "lanternline-agent-mcp/v1",
+  "network": "railway_relief_camp",
+  "front_man": "railway_relief_camp_agent",
+  "available": false,
+  "reason": "This is a static sovereign shelter bundle."
+}

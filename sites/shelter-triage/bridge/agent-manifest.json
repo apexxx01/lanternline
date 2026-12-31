@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "district_triage_shelter"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "protocol": "lanternline-link/v1",
+  "exports": [
+    {
+      "network": "railway_relief_camp",
+      "front_man": "railway_relief_camp_agent",
+      "aliases": [
+        "railway_relief_camp",
+        "railway_relief_camp_agent"
+      ],
+      "url": "railway_relief_camp"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

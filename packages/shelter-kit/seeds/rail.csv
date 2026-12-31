@@ -1,0 +1,16 @@
+intakeRef,ageBand,exactAge,clothingColor,clothingItem,languages,foundZone,firstInitial,status,checkedInAt
+RRC-201,13-17,15,black,track jacket,hindi|english,railway-station,s,safe-and-resting,06:30 IST
+RRC-202,10-12,11,blue,denim shirt,tamil|english,railway-station,v,safe-and-resting,06:42 IST
+RRC-203,4-6,5,yellow,poncho,telugu,bus-depot,k,safe-and-resting,06:55 IST
+RRC-204,13-17,16,grey,hoodie,hindi|marathi,railway-station,r,safe-and-resting,07:08 IST
+RRC-205,0-3,3,pink,sweater,tamil,sector-1,p,with-volunteer,07:14 IST
+RRC-206,10-12,10,green,t-shirt,malayalam|english,railway-station,m,safe-and-resting,07:21 IST
+RRC-207,4-6,6,orange,vest,urdu|hindi,bus-depot,z,safe-and-resting,07:29 IST
+RRC-208,13-17,14,white,shirt,english|hindi,railway-station,d,safe-and-resting,07:38 IST
+RRC-209,10-12,12,black,windbreaker,telugu|english,sector-2,n,safe-and-resting,07:45 IST
+RRC-210,4-6,4,blue,fleece,hindi,railway-station,t,safe-and-resting,07:54 IST
+RRC-211,13-17,17,grey,pullover,marathi|english,bus-depot,g,safe-and-resting,08:02 IST
+RRC-212,0-3,2,white,wrap,urdu,railway-station,f,with-volunteer,08:10 IST
+RRC-213,10-12,11,yellow,jacket,tamil|hindi,sector-1,c,safe-and-resting,08:18 IST
+RRC-214,4-6,5,green,raincoat,malayalam,bus-depot,h,safe-and-resting,08:26 IST
+RRC-215,13-17,15,blue,hoodie,english|telugu,railway-station,y,safe-and-resting,08:34 IST

@@ -1,0 +1,15 @@
+intakeRef,ageBand,exactAge,clothingColor,clothingItem,languages,foundZone,firstInitial,status,checkedInAt
+KCH-301,4-6,5,yellow,raincoat,tamil|english,sector-5,k,safe-and-resting,06:45 IST
+KCH-302,10-12,11,green,sweatshirt,telugu|english,sector-5,r,safe-and-resting,06:58 IST
+KCH-303,13-17,14,grey,hoodie,hindi|english,sector-5,s,safe-and-resting,07:09 IST
+KCH-304,0-3,2,pink,blanket,tamil,sector-5,p,with-volunteer,07:17 IST
+KCH-305,4-6,6,blue,jacket,malayalam|english,sector-2,m,safe-and-resting,07:24 IST
+KCH-306,10-12,10,white,polo shirt,marathi|hindi,sector-5,d,safe-and-resting,07:31 IST
+KCH-307,13-17,16,black,windcheater,urdu|hindi,bus-depot,z,safe-and-resting,07:40 IST
+KCH-308,4-6,4,orange,sweater,telugu,sector-5,v,safe-and-resting,07:49 IST
+KCH-309,10-12,12,blue,jersey,english|tamil,sector-1,n,safe-and-resting,07:57 IST
+KCH-310,0-3,3,white,cardigan,malayalam,sector-5,l,with-volunteer,08:05 IST
+KCH-311,13-17,15,green,jacket,hindi|marathi,sector-3,t,safe-and-resting,08:13 IST
+KCH-312,4-6,5,grey,poncho,urdu,sector-5,f,safe-and-resting,08:21 IST
+KCH-313,10-12,11,yellow,t-shirt,telugu|tamil,sector-2,c,safe-and-resting,08:29 IST
+KCH-314,13-17,14,black,track top,english|hindi,sector-5,b,safe-and-resting,08:37 IST
