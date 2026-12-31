@@ -2,7 +2,7 @@
 import { HubCore } from "./engine/hub-core.js";
 import { TacticalTerrain3D } from "./engine/terrain-3d.js";
 import { renderCryptoInfographic } from "./engine/crypto-flow-viz.js";
-import { GlyphTunnelBg, AsciiHandsHero, renderScanlineChart } from "./engine/editorial-canvas.js";
+import { GlyphTunnelBg, renderScanlineChart, renderPixelNumerals } from "./engine/editorial-canvas.js";
 
 class HubPage {
   constructor() {
@@ -12,7 +12,6 @@ class HubPage {
     this.lastEscalation = null;
     this.terrain3d = null;
     this.tunnel = null;
-    this.asciiHero = null;
     this.bindUI();
     this.initVisuals();
     this.render();
@@ -20,11 +19,9 @@ class HubPage {
 
   initVisuals() {
     if (typeof document === "undefined") return;
+    renderPixelNumerals();
     const tunnelCanvas = document.querySelector("#tunnel-bg-canvas");
     if (tunnelCanvas) this.tunnel = new GlyphTunnelBg(tunnelCanvas);
-
-    const handsCanvas = document.querySelector("#ascii-hands-canvas");
-    if (handsCanvas) this.asciiHero = new AsciiHandsHero(handsCanvas);
 
     const scanlineEl = document.querySelector("#scanline-chart");
     if (scanlineEl) renderScanlineChart(scanlineEl);
@@ -64,7 +61,6 @@ class HubPage {
     this.lastEscalation = null;
     const ids = args && Array.isArray(args.shelterIds) ? args.shelterIds : null;
     this.terrain3d?.triggerStage1Pulse();
-    this.asciiHero?.triggerPulse();
     const res = await this.core.runBlindShelterScan(ids);
     this.render();
     return res;
@@ -80,7 +76,6 @@ class HubPage {
     } else {
       this.lastEscalation = null;
       this.terrain3d?.triggerStage2Lock(shelterId);
-      this.asciiHero?.triggerPulse();
     }
     this.render();
     return res;
@@ -98,7 +93,6 @@ class HubPage {
     } else {
       this.lastEscalation = null;
       if (res.verified[0]) this.terrain3d?.triggerStage2Lock(res.verified[0].shelterId);
-      this.asciiHero?.triggerPulse();
     }
     this.render();
     return res;
@@ -107,7 +101,6 @@ class HubPage {
   async simulateAttack() {
     this.clearRefusal();
     this.terrain3d?.triggerAttackDeflect();
-    this.asciiHero?.triggerPulse();
     const res = await this.core.simulateEnumerationAttack();
     this.setAuditOutput(`BLOCKED SCRAPER PROBE (${res.code}): ${res.reason}`);
     this.render();
@@ -121,7 +114,6 @@ class HubPage {
   async issueCallbackToken(args) {
     this.clearRefusal();
     const res = await this.core.issueCallbackToken(args || {});
-    if (res.ok) this.asciiHero?.triggerPulse();
     this.render();
     return res;
   }
@@ -294,7 +286,7 @@ class HubPage {
     motionBtn?.addEventListener("click", () => {
       const next = !this.tunnel?.motion;
       this.tunnel?.setMotion(next);
-      this.asciiHero?.setMotion(next);
+      this.terrain3d?.setMotion(next);
       document.body.classList.toggle("motion-paused", !next);
       motionBtn.textContent = next ? "MOTION ON" : "MOTION OFF";
       motionBtn.classList.toggle("on", next);

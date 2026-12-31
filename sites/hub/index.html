@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LanternLine — Nothing Reunites Without Proof</title>
-  <meta name="description" content="Find your child after a disaster without putting a single child's name on the internet. Five-origin Open Agentic Web mesh with constant-shape decoy nonces, PBKDF2-HMAC-SHA256 (210,000 iterations), and shelter-signed ECDSA P-256 (ES256) JWKS passes.">
+  <title>LanternLine — Reunite Without a Roster</title>
+  <meta name="description" content="Find your child after a disaster without putting a single child's name on the internet. Five-origin Open Agentic Web mesh with interactive 3D topographic relief map, constant-shape decoy nonces, PBKDF2-HMAC-SHA256 (210,000 iterations), and shelter-signed ECDSA P-256 (ES256) JWKS passes.">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="assistant.css">
   <script type="module" src="script.js"></script>
@@ -23,9 +23,9 @@
         </a>
         <nav class="nav-links" aria-label="Primary sections">
           <a href="#evidence">EVIDENCE</a>
-          <a href="#mesh">3D MESH</a>
           <a href="#console">CONSOLE</a>
           <a href="#receipt">RECEIPT</a>
+          <a href="#assistant">ASSISTANT</a>
         </nav>
         <div class="nav-actions">
           <button type="button" id="audit-drawer-btn" class="nav-cmd-btn" title="Open Judge & Security Audit Drawer (J)">⌘K AUDIT</button>
@@ -34,46 +34,53 @@
       </div>
     </header>
 
-    <div id="top" class="frame">
-      <!-- Monumental Hero -->
-      <section class="hero">
-        <span class="bracket-tag">[ A SOVEREIGN OPEN AGENTIC WEB MESH FOR POST-DISASTER REUNIFICATION ]</span>
-        <h1 class="hero-headline">Find your child without a <em>roster.</em></h1>
+    <!-- Full-Bleed 100vh Hero: Editorial Headline + Live 3D Topographic Disaster Relief Map & 4-Shelter Mesh -->
+    <section id="top" class="hero">
+      <div class="hero-copy">
+        <span class="bracket-tag">[ COASTAL TYPHOON MERIDIAN · 5-ORIGIN OPEN AGENTIC WEB MESH ]</span>
+        <h1 class="hero-headline">Reunite without a <em>roster.</em></h1>
         <p class="hero-sub">
-          Four independent shelters hold unaccompanied minors after Coastal Typhoon Meridian.<br>
-          LanternLine verifies the family secret at the edge first, then signs a Desk hold.<br>
+          Four sovereign shelters hold separated children after a disaster. LanternLine proves the family secret at the edge first, then signs a Desk hold.<br>
           <strong>Zero bytes of a child's name ever touch the internet.</strong>
         </p>
         <div class="hero-btns">
           <button type="button" id="hero-run-btn" class="btn-solid">PULSE 4 SHELTERS</button>
           <button type="button" id="hero-audit-btn" class="btn-outline">⌘K SECURITY AUDIT</button>
         </div>
+      </div>
 
-        <div class="ascii-stage" aria-label="Monochrome ASCII illustration of two hands reaching toward the LanternLine seal">
-          <canvas id="ascii-hands-canvas"></canvas>
-          <div class="center-seal" aria-hidden="true">LL</div>
+      <div class="hero-map-stage">
+        <canvas id="terrain-3d-canvas" aria-label="Interactive 3D topographic disaster relief map with four sovereign shelter beacons"></canvas>
+        <div id="crypto-flow-stage" hidden></div>
+        <div class="map-overlay-bar">
+          <div class="view-tabs" role="tablist" aria-label="Visualization mode">
+            <button type="button" id="view-3d-btn" class="view-tab active" role="tab" aria-selected="true">3D RELIEF MAP</button>
+            <button type="button" id="view-crypto-btn" class="view-tab" role="tab" aria-selected="false">CRYPTO PIPELINE</button>
+            <button type="button" id="reset-cam-btn" class="view-tab">RESET ORBIT</button>
+          </div>
+          <span class="map-hint">DRAG TERRAIN TO ORBIT · CLICK ANY SHELTER BEACON</span>
         </div>
+      </div>
 
-        <div class="hero-metrics">
-          <div class="hero-metric-cell">
-            <span class="hero-metric-label">DIRECT PII ON WIRE</span>
-            <span id="metric-pii-sent" class="hero-metric-val">0.00 BYTES</span>
-          </div>
-          <div class="hero-metric-cell">
-            <span class="hero-metric-label">STAGE-1 PRESENCE LEAK</span>
-            <span class="hero-metric-val">0 BITS</span>
-          </div>
-          <div class="hero-metric-cell">
-            <span class="hero-metric-label">SOVEREIGN ORIGINS LIVE</span>
-            <span class="hero-metric-val">5 OF 5</span>
-          </div>
-          <div class="hero-metric-cell">
-            <span class="hero-metric-label">HUB STATE VERSION</span>
-            <span id="metric-version" class="hero-metric-val">v1</span>
-          </div>
+      <div class="hero-metrics">
+        <div class="hero-metric-cell">
+          <span class="hero-metric-label">DIRECT PII ON WIRE</span>
+          <span id="metric-pii-sent" class="hero-metric-val">0.00 BYTES</span>
         </div>
-      </section>
-    </div>
+        <div class="hero-metric-cell">
+          <span class="hero-metric-label">STAGE-1 PRESENCE LEAK</span>
+          <span class="hero-metric-val">0 BITS</span>
+        </div>
+        <div class="hero-metric-cell">
+          <span class="hero-metric-label">SOVEREIGN ORIGINS LIVE</span>
+          <span class="hero-metric-val">5 OF 5</span>
+        </div>
+        <div class="hero-metric-cell">
+          <span class="hero-metric-label">HUB STATE VERSION</span>
+          <span id="metric-version" class="hero-metric-val">v1</span>
+        </div>
+      </div>
+    </section>
 
     <!-- Full-Width Stark White Scrolling Editorial Ticker -->
     <div class="marquee-band" aria-hidden="true">
@@ -89,12 +96,12 @@
         <div class="proof-split">
           <div class="proof-before">
             <span class="bracket-tag">[ CENTRALIZED ROSTER DATABASE ]</span>
-            <div class="pixel-hero-num">100%</div>
+            <div class="pixel-hero-num" data-pixel-num="100%" data-pixel-size="9">100%</div>
             <div class="proof-caption">every separated child exposed on a single server breach or scraper sweep</div>
           </div>
           <div class="proof-after">
             <span class="bracket-tag" style="color:inherit;opacity:0.65;">[ LANTERNLINE 5-ORIGIN MESH ]</span>
-            <div class="pixel-hero-num">0.00B</div>
+            <div class="pixel-hero-num" data-pixel-num="0.00B" data-pixel-size="9">0.00B</div>
             <div class="proof-caption">0 bytes direct PII sent · 0 roster rows exposed across 59 synthetic drill records</div>
           </div>
         </div>
@@ -140,33 +147,15 @@
         <div class="transition-nums">
           <div>
             <span class="bracket-tag">[ ADVERSARIAL SCRAPER PROBES ]</span>
-            <div class="pixel-hero-num" style="margin:6px 0 0;">1,000</div>
+            <div class="pixel-hero-num" data-pixel-num="1,000" data-pixel-size="8" style="margin:8px 0 0;">1,000</div>
           </div>
           <div class="transition-arrow">→</div>
           <div>
             <span class="bracket-tag">[ CHILD ROSTER ROWS LEAKED ]</span>
-            <div class="pixel-hero-num" style="margin:6px 0 0;">0.00</div>
+            <div class="pixel-hero-num" data-pixel-num="0.00" data-pixel-size="8" style="margin:8px 0 0;">0.00</div>
           </div>
         </div>
         <div id="scanline-chart" class="scanline-wrap"></div>
-      </section>
-
-      <!-- Monochrome 3D Wireframe Relief Mesh & Live Crypto Pipeline -->
-      <section id="mesh" class="section-block">
-        <span class="bracket-tag">[ COASTAL TYPHOON MERIDIAN · SYNTHETIC GLOBAL DRILL ]</span>
-        <h2 class="section-headline">Four sovereign origins, <em>zero</em> shared database.</h2>
-        <div class="stage-bar">
-          <div class="view-tabs" role="tablist" aria-label="Visualization mode">
-            <button type="button" id="view-3d-btn" class="view-tab active" role="tab" aria-selected="true">3D WIREFRAME MESH</button>
-            <button type="button" id="view-crypto-btn" class="view-tab" role="tab" aria-selected="false">LIVE CRYPTO PIPELINE</button>
-            <button type="button" id="reset-cam-btn" class="view-tab">RESET ORBIT</button>
-          </div>
-          <span class="bracket-tag" style="margin:0;">DRAG TO ORBIT · CLICK ANY BEACON</span>
-        </div>
-        <div class="mesh-viewport">
-          <canvas id="terrain-3d-canvas" aria-label="Monochrome 3D wireframe disaster relief terrain with four sovereign shelter beacons"></canvas>
-          <div id="crypto-flow-stage" hidden></div>
-        </div>
       </section>
 
       <!-- Interactive 3-Step Reunification Console -->
@@ -297,7 +286,7 @@
         <div id="shelter-grid" class="shelter-grid"></div>
       </section>
 
-      <!-- Printed Archival Paper Certificate & Cryptographic Chain (Screenshot 4) -->
+      <!-- Printed Archival Paper Certificate & Cryptographic Chain -->
       <section id="receipt" class="section-block">
         <span class="bracket-tag">[ CRYPTOGRAPHIC RECEIPT · SERVER-OWNED ES256 JWKS ]</span>
         <h2 class="section-headline">Every shelter hold comes with a <em>receipt.</em></h2>
@@ -375,7 +364,7 @@
     </div>
   </div>
 
-  <!-- Fixed Bottom Architectural Telemetry Bar -->
+  <!-- Fixed Bottom Telemetry Bar -->
   <footer class="bottom-bar" aria-label="Live system telemetry">
     <div class="bottom-left">
       <span>■ LIVE EDGE · 4 SOVEREIGN SHELTERS</span>
